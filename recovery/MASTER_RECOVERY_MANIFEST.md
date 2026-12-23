@@ -7,7 +7,7 @@ This file is the companion game specification for the full source backup. It rec
 - Branch: `main`
 - Browser source: `web/index.html`
 - Browser playtest: https://bluunbigaming.github.io/RobloxGameCenter/
-- Source blob SHA at this recovery snapshot: `4b7d9396b31eeb0b5d944c92b4a645d4f81a000f`
+- Source blob SHA at this recovery snapshot: `f3d083e5a33638c6f29b114b4879b0a1a4039d45`
 - Exact full source backup: [HOTEL_LAST_FLOOR_MASTER_BACKUP.html](./HOTEL_LAST_FLOOR_MASTER_BACKUP.html)
 
 ## Game identity and direction
