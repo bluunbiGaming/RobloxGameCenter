@@ -234,6 +234,11 @@ function hotelInteract(){
   toast.textContent=message;toast.style.display='block';setTimeout(()=>toast.style.display='none',2600);
 }
 const modePortals=[{x:-15,z:-7,type:'top'},{x:0,z:-7,type:'doom'},{x:15,z:-7,type:'home'}];
+const collisionStatus=document.getElementById('checks');
+const threeDCollisionPass=isBlocked(-26,0)&&isBlocked(22,5)&&!isBlocked(0,12);
+collisionStatus.textContent=threeDCollisionPass?'3D COLLISION: PASS':'3D COLLISION: CHECK';
+collisionStatus.className='status'+(threeDCollisionPass?'':' bad');
+
 document.getElementById('interact').addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();hotelInteract();},true);
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'){e.preventDefault();e.stopImmediatePropagation();hotelInteract();}},true);
 
