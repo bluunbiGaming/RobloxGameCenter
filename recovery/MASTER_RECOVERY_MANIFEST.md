@@ -7,7 +7,7 @@ This file is the companion game specification for the full source backup. It rec
 - Branch: `main`
 - Browser source: `web/index.html`
 - Browser playtest: https://bluunbigaming.github.io/RobloxGameCenter/
-- Source blob SHA at this recovery snapshot: `3cd97ba615d782e7a2e39a64efa7cfb0eb8bb185`
+- Source blob SHA at this recovery snapshot: `14db3f7fc0f3cdbad430df810df78607054ee26e`
 - Exact full source backup: [HOTEL_LAST_FLOOR_MASTER_BACKUP.html](./HOTEL_LAST_FLOOR_MASTER_BACKUP.html)
 
 ## Game identity and direction
@@ -56,7 +56,8 @@ This file is the companion game specification for the full source backup. It rec
 - Long-term: online multiplayer, player identity/progression, persistent saved purchases/apartment decor, and social invites.
 
 ## Recovery checklist / scope truth
-- The backup HTML is an exact copy of the `web/index.html` source at the SHA above. It restores the code that was actually present in that file at snapshot time.
+- The backup HTML is an exact copy of the `web/index.html` source at the SHA above.
+- Latest code changes: corrected the player torso to the requested red material in all three avatar copies and added 3D walkable staircase steps, landing, upper balcony deck, and brass railings in the main lobby scene. It restores the code that was actually present in that file at snapshot time.
 - This manifest also preserves the full design/feature requests so future rebuilding can follow them.
 - **A feature listed as a requirement is not automatically implemented or verified.** The current source is a browser playtest build; online multiplayer, fully playable mode objectives, persistent player saves, real apartment customization/invites, and a complete functioning purchase economy may still need development.
 - Before risky changes, create another dated full-source snapshot and update the manifest with its source SHA and commit.
