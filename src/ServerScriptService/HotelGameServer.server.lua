@@ -100,11 +100,11 @@ local function buildLobby()
 	spawn.Material = Enum.Material.Marble
 	spawn.Parent = map
 
-	local kiosk = makePart(map, "RAM Points Exchange", Vector3.new(16, 12, 10), CFrame.new(0, 6, 22), dark, Enum.Material.Metal)
-	makeLabel(kiosk, "RAM EXCHANGE", "SHOP • LOFT • STYLE", gold)
+	local kiosk = makePart(map, "Hotel Boutique Kiosk", Vector3.new(16, 12, 10), CFrame.new(0, 6, 22), dark, Enum.Material.Metal)
+	makeLabel(kiosk, "HOTEL BOUTIQUE", "SHOP • LOFT • STYLE", gold)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Open Hotel Shop"
-	prompt.ObjectText = "RAM Points Exchange"
+	prompt.ObjectText = "Hotel Boutique"
 	prompt.KeyboardKeyCode = Enum.KeyCode.E
 	prompt.HoldDuration = 0
 	prompt.MaxActivationDistance = 14
@@ -136,10 +136,10 @@ local function buildLobby()
 end
 
 local function loadPlayer(player)
-	local data = { Points = Config.StartingPoints, LoftLevel = 1, OwnedItems = {} }
+	local data = { Money = Config.StartingMoney, LoftLevel = 1, OwnedItems = {} }
 	local ok, saved = pcall(function() return Store:GetAsync("u_" .. player.UserId) end)
 	if ok and type(saved) == "table" then
-		data.Points = tonumber(saved.Points) or data.Points
+		data.Money = tonumber(saved.Money) or tonumber(saved.Points) or data.Money -- migrate legacy points balance to cash
 		data.LoftLevel = tonumber(saved.LoftLevel) or 1
 		data.OwnedItems = type(saved.OwnedItems) == "table" and saved.OwnedItems or {}
 	end
@@ -147,10 +147,10 @@ local function loadPlayer(player)
 	local stats = Instance.new("Folder")
 	stats.Name = "leaderstats"
 	stats.Parent = player
-	local points = Instance.new("IntValue")
-	points.Name = "RAM"
-	points.Value = data.Points
-	points.Parent = stats
+	local money = Instance.new("IntValue")
+	money.Name = "Money"
+	money.Value = data.Money
+	money.Parent = stats
 	local loft = Instance.new("IntValue")
 	loft.Name = "LoftLevel"
 	loft.Value = data.LoftLevel
@@ -160,7 +160,7 @@ end
 local function savePlayer(player)
 	local data = sessionData[player]
 	if not data then return end
-	local payload = { Points = data.Points, LoftLevel = data.LoftLevel, OwnedItems = data.OwnedItems }
+	local payload = { Money = data.Money, LoftLevel = data.LoftLevel, OwnedItems = data.OwnedItems }
 	pcall(function() Store:SetAsync("u_" .. player.UserId, payload) end)
 end
 
@@ -171,12 +171,12 @@ shopRemote.OnServerInvoke = function(player, itemId)
 	for _, entry in ipairs(Config.Shop) do if entry.Id == itemId then item = entry break end end
 	if not item then return false, "That item is not in the hotel catalog." end
 	if data.OwnedItems[itemId] then return false, "You already own this item." end
-	if data.Points < item.Price then return false, "Not enough RAM points." end
-	data.Points -= item.Price
+	if data.Money < item.Price then return false, "Not enough money." end
+	data.Money -= item.Price
 	data.OwnedItems[itemId] = true
 	if item.Id == "loft_level_2" then data.LoftLevel = math.max(data.LoftLevel, 2) end
 	if item.Id == "vip_room" then data.LoftLevel = math.max(data.LoftLevel, 3) end
-	player.leaderstats.RAM.Value = data.Points
+	player.leaderstats.Money.Value = data.Money
 	player.leaderstats.LoftLevel.Value = data.LoftLevel
 	return true, "Purchased " .. item.Name .. "!"
 end
