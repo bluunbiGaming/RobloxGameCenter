@@ -73,23 +73,47 @@ local function buildLobby()
 	local gold = Color3.fromRGB(190, 151, 69)
 	local teal = Color3.fromRGB(20, 54, 62)
 	local dark = Color3.fromRGB(24, 31, 39)
-	makePart(map, "Grand Marble Floor", Vector3.new(180, 2, 150), CFrame.new(0, -1, 0), cream, Enum.Material.Marble)
-	makePart(map, "Rear Wall", Vector3.new(180, 45, 4), CFrame.new(0, 21, -74), teal, Enum.Material.Marble)
-	makePart(map, "Left Wing", Vector3.new(4, 45, 150), CFrame.new(-88, 21, 0), teal, Enum.Material.Marble)
-	makePart(map, "Right Wing", Vector3.new(4, 45, 150), CFrame.new(88, 21, 0), teal, Enum.Material.Marble)
-	makePart(map, "Upper Balcony", Vector3.new(160, 3, 20), CFrame.new(0, 24, -42), gold, Enum.Material.Metal)
-	for x = -70, 70, 35 do
-		makePart(map, "Gold Column", Vector3.new(5, 38, 5), CFrame.new(x, 18, -55), gold, Enum.Material.Marble)
-		makePart(map, "Column Base", Vector3.new(8, 2, 8), CFrame.new(x, 1, -55), cream, Enum.Material.Marble)
+	makePart(map, "Grand Marble Floor", Vector3.new(360, 2, 300), CFrame.new(0, -1, 0), cream, Enum.Material.Marble)
+	makePart(map, "Rear Wall", Vector3.new(360, 80, 4), CFrame.new(0, 39, -148), teal, Enum.Material.Marble)
+	makePart(map, "Left Wing", Vector3.new(4, 80, 300), CFrame.new(-178, 39, 0), teal, Enum.Material.Marble)
+	makePart(map, "Right Wing", Vector3.new(4, 80, 300), CFrame.new(178, 39, 0), teal, Enum.Material.Marble)
+	makePart(map, "Upper Balcony", Vector3.new(260, 3, 32), CFrame.new(0, 36, -72), gold, Enum.Material.Metal)
+	for x = -140, 140, 35 do
+		makePart(map, "Gold Column", Vector3.new(6, 68, 6), CFrame.new(x, 34, -110), gold, Enum.Material.Marble)
+		makePart(map, "Column Base", Vector3.new(10, 3, 10), CFrame.new(x, 1, -110), cream, Enum.Material.Marble)
 	end
-	for x = -50, 50, 25 do
-		local light = makePart(map, "Chandelier", Vector3.new(7, 1, 7), CFrame.new(x, 36, 5), gold, Enum.Material.Neon)
+	for x = -100, 100, 50 do
+		local light = makePart(map, "Chandelier", Vector3.new(7, 1, 7), CFrame.new(x, 58, 5), gold, Enum.Material.Neon)
 		local point = Instance.new("PointLight")
 		point.Color = Color3.fromRGB(255, 224, 157)
 		point.Brightness = 2.2
-		point.Range = 35
+		point.Range = 48
 		point.Parent = light
 	end
+
+	-- Second-floor grand balcony with guardrails, reached by a fully walkable staircase.
+	makePart(map, "Second Floor Balcony", Vector3.new(260, 3, 32), CFrame.new(0, 36, -72), gold, Enum.Material.Marble)
+	makePart(map, "Balcony Front Rail", Vector3.new(260, 5, 2), CFrame.new(0, 40, -55), gold, Enum.Material.Metal)
+	makePart(map, "Balcony Left Rail", Vector3.new(2, 5, 32), CFrame.new(-129, 40, -72), gold, Enum.Material.Metal)
+	makePart(map, "Balcony Right Rail", Vector3.new(2, 5, 32), CFrame.new(129, 40, -72), gold, Enum.Material.Metal)
+	-- Wide stair flight climbs from the main lobby floor to the balcony along the left wing.
+	local stairCount = 28
+	local stairStartZ, stairEndZ = 38, -58
+	local stairRise, stairTread = 1.25, 3.45
+	for step = 1, stairCount do
+		local y = step * stairRise
+		local z = stairStartZ - (step - 1) * stairTread
+		makePart(map, "Grand Stair Step " .. step, Vector3.new(24, 1.4, 4.2),
+			CFrame.new(-112, y, z), cream, Enum.Material.Marble)
+		makePart(map, "Gold Stair Nosing " .. step, Vector3.new(24, 0.25, 0.35),
+			CFrame.new(-112, y + 0.72, z - 1.85), gold, Enum.Material.Metal)
+	end
+	makePart(map, "Stair Top Landing", Vector3.new(28, 2, 16), CFrame.new(-112, 35, -63), cream, Enum.Material.Marble)
+	makePart(map, "Stair Left Handrail", Vector3.new(2, 3, 100), CFrame.new(-125, 18, -10), gold, Enum.Material.Metal)
+	makePart(map, "Stair Right Handrail", Vector3.new(2, 3, 100), CFrame.new(-99, 18, -10), gold, Enum.Material.Metal)
+	-- Raised ceiling roof keeps the expanded atrium feeling tall and enclosed.
+	makePart(map, "High Grand Atrium Ceiling", Vector3.new(360, 4, 300), CFrame.new(0, 81, 0), dark, Enum.Material.Slate)
+
 	local spawn = Instance.new("SpawnLocation")
 	spawn.Name = "HotelSpawn"
 	spawn.Size = Vector3.new(12, 1, 12)
@@ -100,7 +124,7 @@ local function buildLobby()
 	spawn.Material = Enum.Material.Marble
 	spawn.Parent = map
 
-	local kiosk = makePart(map, "Hotel Boutique Kiosk", Vector3.new(16, 12, 10), CFrame.new(0, 6, 22), dark, Enum.Material.Metal)
+	local kiosk = makePart(map, "Hotel Boutique Kiosk", Vector3.new(16, 12, 10), CFrame.new(0, 6, 42), dark, Enum.Material.Metal)
 	makeLabel(kiosk, "HOTEL BOUTIQUE", "SHOP • LOFT • STYLE", gold)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Open Hotel Shop"
@@ -114,10 +138,10 @@ local function buildLobby()
 	local modeList = { "TopFloor", "DoomHallway", "JustGoHome" }
 	for i, key in ipairs(modeList) do
 		local mode = Config.Modes[key]
-		local x = (i - 2) * 42
-		local portal = makePart(map, key .. " Portal", Vector3.new(28, 18, 5), CFrame.new(x, 9, -20), mode.Color, Enum.Material.Neon)
+		local x = (i - 2) * 64
+		local portal = makePart(map, key .. " Portal", Vector3.new(28, 18, 5), CFrame.new(x, 9, -70), mode.Color, Enum.Material.Neon)
 		makeLabel(portal, mode.Name, mode.Description, mode.Color)
-		local pad = makePart(map, key .. " Queue Pad", Vector3.new(26, 1, 18), CFrame.new(x, 0.5, -6), mode.Color, Enum.Material.Neon)
+		local pad = makePart(map, key .. " Queue Pad", Vector3.new(26, 1, 18), CFrame.new(x, 0.5, -56), mode.Color, Enum.Material.Neon)
 		pad.Transparency = .15
 		local queuePrompt = Instance.new("ProximityPrompt")
 		queuePrompt.ActionText = "Join " .. mode.Name
@@ -131,7 +155,7 @@ local function buildLobby()
 			notifyRemote:FireClient(player, "QUEUED:" .. mode.Name .. " • " .. #q .. "/" .. mode.MaxPlayers)
 		end)
 	end
-	local sign = makePart(map, "Hotel Title Sign", Vector3.new(48, 10, 2), CFrame.new(0, 30, -70), dark, Enum.Material.Metal)
+	local sign = makePart(map, "Hotel Title Sign", Vector3.new(72, 14, 2), CFrame.new(0, 56, -142), dark, Enum.Material.Metal)
 	makeLabel(sign, "HOTEL: LAST FLOOR", "CHECK IN. PLAY TO WIN. MAKE IT HOME.", gold)
 end
 
