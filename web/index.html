@@ -14,7 +14,28 @@
 #introScreen{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#3b4a50 0%,#121c25 68%,#080d12 100%);color:#f4e7cb;transition:opacity 1s ease,visibility 1s ease}
 #introScreen.dismissed{opacity:0;visibility:hidden;pointer-events:none}
 .introGlow{position:absolute;width:70vw;height:70vw;max-width:650px;max-height:650px;border-radius:50%;background:#d4aa5a12;filter:blur(25px)}
-.elevatorCabin{position:absolute;width:min(82vw,520px);height:min(78vh,680px);border:2px solid #b99a5d;box-shadow:0 0 0 9px #171e25,0 0 0 11px #79613b,0 30px 90px #000b;background:linear-gradient(90deg,#26313a,#56616a 16%,#202a33 17%,#202a33 83%,#56616a 84%,#26313a);overflow:hidden}
+.elevatorCabin{position:absolute;inset:0;width:100vw;height:100dvh;border:0;box-shadow:none;background:linear-gradient(90deg,#151e27 0%,#6b747b 7%,#303a43 12%,#252f38 18%,#252f38 82%,#303a43 88%,#6b747b 93%,#151e27 100%);overflow:hidden}
+.cabinSide{position:absolute;top:0;bottom:0;width:12%;background:linear-gradient(90deg,#18232c,#737b80 35%,#3c464e 75%,#1b252e);border-right:3px solid #b99a5d;border-left:3px solid #b99a5d}
+.cabinSide.left{left:0}.cabinSide.right{right:0}
+.cabinMirror{position:absolute;top:15%;bottom:19%;left:13%;width:16%;border:5px solid #b99a5d;background:linear-gradient(135deg,#788b98,#253a49 55%,#89959b);box-shadow:inset 0 0 25px #0008}
+.cabinRail{position:absolute;left:13%;right:13%;bottom:22%;height:2.4%;border:3px solid #b99a5d;border-radius:8px;background:linear-gradient(#c8cfd1,#59646a);box-shadow:0 5px 12px #0008}
+.cabinCeiling{height:12%;background:linear-gradient(#e0c58b,#887044);border-bottom:8px solid #241d16}
+.cabinFloor{height:20%;background:repeating-linear-gradient(90deg,#302a24 0 48px,#554737 49px 52px);border-top:6px solid #b99a5d}
+.elevatorDoors{inset:12% 29% 20%;border:5px solid #b99a5d;box-shadow:0 0 0 7px #1b252e,0 0 28px #0009}
+.elevatorDoor{background:linear-gradient(90deg,#1b252e,#77818a 18%,#424c55 50%,#59656d 82%,#1b252e);border:3px solid #b99a5d}
+.doorSeam{top:12%;bottom:20%;left:50%}
+.elevatorPanel{right:16%;top:30%;width:clamp(70px,10vw,110px);height:clamp(180px,34vh,290px);border:3px solid #c9a86a;background:linear-gradient(#17232c,#080e13);display:flex;flex-direction:column;justify-content:space-around;align-items:center;padding:10px;font-size:clamp(15px,2vw,23px)}
+.floorDisplay{font-size:clamp(28px,5vw,48px);font-weight:900;color:#ffdb82;text-shadow:0 0 15px #ffc75c;letter-spacing:.1em}
+.floorLabel{font-size:10px;letter-spacing:.15em;color:#9bb2c5}
+.elevatorButtons{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:100%}
+.elevatorButtons span{display:grid;place-items:center;aspect-ratio:1;border:1px solid #d7b36e;border-radius:50%;background:radial-gradient(circle,#56616a,#101923);color:#f8e5b7;font-size:12px;box-shadow:inset 0 0 6px #000}
+.elevatorButtons span.active{background:#e4bf70;color:#17212a;box-shadow:0 0 12px #ffd77c}
+.elevatorAlarm{width:100%;padding:6px 2px;border:1px solid #b99a5d;color:#e8c77f;font-size:9px;letter-spacing:.12em;text-align:center}
+.introCopy{top:6%;padding:0 12px}.introCopy .eyebrow{font-size:clamp(9px,1.4vw,12px)}.introCopy h1{font-size:clamp(23px,5vw,46px);margin:7px 0}.introCopy p{font-size:clamp(9px,1.5vw,12px)}
+#startElevator{bottom:8%;padding:15px 30px}
+#introStatus{bottom:3%}
+@media(max-width:520px){.elevatorDoors{inset:12% 28% 20%}.elevatorPanel{right:14%;top:29%;width:65px;height:210px;padding:7px}.elevatorButtons{gap:4px}.elevatorButtons span{font-size:10px}.cabinMirror{left:14%;width:12%}.cabinRail{left:14%;right:14%;bottom:22%}}
+@media(max-height:620px){.introCopy{top:4%}#startElevator{bottom:7%}.elevatorPanel{height:155px;top:28%}}
 .cabinCeiling{position:absolute;top:0;left:0;right:0;height:12%;background:linear-gradient(#d4b477,#7e633b);border-bottom:5px solid #241d16}
 .cabinFloor{position:absolute;bottom:0;left:0;right:0;height:13%;background:repeating-linear-gradient(90deg,#302a24 0 38px,#443a2e 39px 40px);border-top:5px solid #b99a5d}
 .elevatorDoors{position:absolute;inset:12% 0 13%;display:flex;perspective:800px;z-index:3}
@@ -33,10 +54,16 @@
 <body>
 <canvas id="game" aria-label="Hotel Last Floor game canvas"></canvas>
 
-<div id="introScreen" aria-label="Hotel elevator welcome screen">
- <div class="introGlow"></div><div class="elevatorCabin"><div class="cabinCeiling"></div><div class="cabinFloor"></div><div class="elevatorPanel">↓<br>01</div><div class="elevatorDoors"><div class="elevatorDoor left"></div><div class="elevatorDoor right"></div></div><div class="doorSeam"></div></div>
- <div class="introCopy"><div class="eyebrow">A WORLD ABOVE THE ORDINARY</div><h1>HOTEL: LAST FLOOR</h1><p>LUXURY • SURVIVAL • SOCIAL</p></div>
- <button id="startElevator">ENTER THE HOTEL</button><div id="introStatus">ELEVATOR DESCENDING • PLEASE STAND BY</div>
+<div id="introScreen" aria-label="Full-screen realistic elevator interior start screen">
+ <div class="introGlow"></div><div class="elevatorCabin">
+  <div class="cabinCeiling"></div><div class="cabinFloor"></div>
+  <div class="cabinSide left"></div><div class="cabinSide right"></div>
+  <div class="cabinMirror"></div><div class="cabinRail"></div>
+  <div class="elevatorPanel"><div class="floorLabel">CURRENT FLOOR</div><div class="floorDisplay">01</div><div class="floorLabel">GROUND</div><div class="elevatorButtons"><span>G</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div><div class="elevatorAlarm">DOOR OPEN ◀ ▶ DOOR CLOSE</div></div>
+  <div class="elevatorDoors"><div class="elevatorDoor left"></div><div class="elevatorDoor right"></div></div><div class="doorSeam"></div>
+ </div>
+ <div class="introCopy"><div class="eyebrow">WELCOME ABOARD • GRAND ROYAL</div><h1>HOTEL: LAST FLOOR</h1><p>LUXURY • SURVIVAL • SOCIAL</p></div>
+ <button id="startElevator">START ELEVATOR</button><div id="introStatus">ELEVATOR DESCENDING • PLEASE STAND BY</div>
 </div>
 <div id="hud">
 <div class="top"><div class="brand"><strong>HOTEL: LAST FLOOR</strong><small>LUXURY • SURVIVAL • SOCIAL</small></div><div class="pill" id="money">$250</div></div>
