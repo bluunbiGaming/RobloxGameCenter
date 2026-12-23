@@ -269,6 +269,9 @@ addEventListener('resize',resize);resize();
 const ray=new THREE.Raycaster();
 window.hotelKeys={up:false,down:false,left:false,right:false};
 let cameraYaw=0,cameraPitch=.12,cameraSensitivity=.0045,cameraPointer=null,lastCameraPoint=null;
+// Smooth, player-centered SquadWatch-style third-person follow camera.
+const cameraDistance=5.4,cameraHeight=3.15,cameraLookHeight=1.45,cameraSmooth=7.2,cameraTurnSmooth=10.5;
+let cameraYawTarget=0,cameraPitchTarget=.12,cameraInitialized=false,avatarYawTarget=0;
 let dodgeVelocity=new THREE.Vector3(),dodgeTimer=0,dodgeCooldown=0,walkPhase=0;
 const forward=new THREE.Vector3(),rightVec=new THREE.Vector3(),moveVec=new THREE.Vector3(),desiredCamera=new THREE.Vector3(),cameraTarget=new THREE.Vector3(),lookTarget=new THREE.Vector3();
 function startDodge(side){
@@ -294,9 +297,11 @@ function releaseJoystick(e){if(joystickPointer!==null&&(e.pointerId===undefined|
 function movePlayer(dt){
  const inputX=window.hotelMove.active?window.hotelMove.x:(window.hotelKeys.right?1:0)-(window.hotelKeys.left?1:0);
  const inputY=window.hotelMove.active?window.hotelMove.y:(window.hotelKeys.down?1:0)-(window.hotelKeys.up?1:0);
+ const inputMagnitude=Math.hypot(inputX,inputY);
+ const analogX=inputX,analogY=inputY;
  forward.set(-Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
  rightVec.set(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
- moveVec.copy(forward).multiplyScalar(-inputY).addScaledVector(rightVec,inputX);
+ moveVec.copy(forward).multiplyScalar(-analogY).addScaledVector(rightVec,analogX);
  const inputAmount=Math.min(1,moveVec.length());
  if(moveVec.lengthSq()>1)moveVec.normalize();
  const speed=playerState.speed*(dodgeTimer>0?1.04:1);
@@ -311,9 +316,9 @@ function movePlayer(dt){
  else{dodgeVelocity.set(0,0,0);avatar.rotation.z+=(0-avatar.rotation.z)*Math.min(1,dt*10);}
  dodgeCooldown=Math.max(0,dodgeCooldown-dt);
  if(inputAmount>.05){
-   const desiredYaw=Math.atan2(moveVec.x,-moveVec.z);
-   const delta=Math.atan2(Math.sin(desiredYaw-avatar.rotation.y),Math.cos(desiredYaw-avatar.rotation.y));
-   avatar.rotation.y+=delta*Math.min(1,dt*13);
+   avatarYawTarget=Math.atan2(moveVec.x,-moveVec.z);
+   const delta=Math.atan2(Math.sin(avatarYawTarget-avatar.rotation.y),Math.cos(avatarYawTarget-avatar.rotation.y));
+   avatar.rotation.y+=delta*(1-Math.exp(-dt*cameraTurnSmooth));
    walkPhase+=dt*10*(.5+inputAmount*.5);
    const stride=Math.sin(walkPhase)*.48*inputAmount;
    leftLeg.rotation.x=stride;rightLeg.rotation.x=-stride;
@@ -354,12 +359,19 @@ let last=performance.now();
 function frame(now){
  const dt=Math.min((now-last)/1000,.05);last=now;
  movePlayer(dt);
- cameraTarget.set(playerState.x,1.3+cameraPitch*.35,playerState.z);
- desiredCamera.set(playerState.x+Math.sin(cameraYaw)*5.4,3.15+cameraPitch*3.0,playerState.z+Math.cos(cameraYaw)*5.4);
+ // Smooth yaw/pitch targets prevent abrupt camera changes and keep player centered.
+ cameraYawTarget=cameraYaw;cameraPitchTarget=cameraPitch;
+ cameraTarget.set(playerState.x, cameraLookHeight+cameraPitchTarget*.35, playerState.z);
+ desiredCamera.set(playerState.x+Math.sin(cameraYawTarget)*cameraDistance,
+                  cameraHeight+cameraPitchTarget*3.0,
+                  playerState.z+Math.cos(cameraYawTarget)*cameraDistance);
  desiredCamera.x=THREE.MathUtils.clamp(desiredCamera.x,-25.2,25.2);
  desiredCamera.z=THREE.MathUtils.clamp(desiredCamera.z,-19.2,19.2);
- camera.position.lerp(desiredCamera,1-Math.exp(-dt*8.5));
- lookTarget.set(playerState.x-Math.sin(cameraYaw)*1.7,1.35+cameraPitch*2.1,playerState.z-Math.cos(cameraYaw)*1.7);
+ if(!cameraInitialized){camera.position.copy(desiredCamera);cameraInitialized=true;}
+ camera.position.lerp(desiredCamera,1-Math.exp(-dt*cameraSmooth));
+ lookTarget.set(playerState.x-Math.sin(cameraYawTarget)*1.7,
+                1.35+cameraPitchTarget*2.1,
+                playerState.z-Math.cos(cameraYawTarget)*1.7);
  camera.lookAt(lookTarget);
  renderer.render(scene,camera);requestAnimationFrame(frame);
 }
