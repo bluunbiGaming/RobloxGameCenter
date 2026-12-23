@@ -5,6 +5,10 @@
 <meta name="theme-color" content="#101923"><title>HOTEL: LAST FLOOR — Mobile Playtest</title>
 <style>
 :root{--gold:#d8b36a;--cream:#f1e7d2;--teal:#4ec6b4;--ink:#101923;--panel:#16232eea}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101923;color:var(--cream);font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}canvas{display:block;width:100vw;height:100vh;background:#16232e}#hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:env(safe-area-inset-top,10px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.brand,.pill,.panel{background:var(--panel);border:1px solid #d8b36a66;backdrop-filter:blur(10px);border-radius:14px;box-shadow:0 8px 30px #0005}.brand{padding:10px 13px}.brand strong{display:block;letter-spacing:.1em;color:var(--gold);font-size:clamp(13px,3.4vw,18px)}.brand small{font-size:11px;opacity:.8}.pill{padding:10px 12px;color:var(--gold);font-weight:800;font-size:13px}.hint{position:absolute;top:82px;left:50%;transform:translateX(-50%);background:#101923cc;border-radius:30px;padding:8px 13px;font-size:12px;white-space:nowrap;max-width:90vw;text-align:center}.bottom{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:end;gap:12px}.dpad{display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px 52px;gap:5px;pointer-events:auto}.ctl,.action{border:1px solid #d8b36a88;background:#14212ddd;color:var(--cream);font-weight:800;border-radius:15px;font-size:20px;touch-action:none;user-select:none}.ctl:active,.action:active{background:#4b6b6c}.up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}.actions{display:flex;flex-direction:column;gap:9px;pointer-events:auto}.action{font-size:12px;letter-spacing:.04em;padding:13px 15px;min-width:120px}.action.primary{background:#b88f49;color:#101923;border-color:#e9ca8d}.panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,440px);padding:20px;pointer-events:auto;text-align:center;display:none}.panel h2{color:var(--gold);margin:0 0 8px;letter-spacing:.07em}.panel p{font-size:14px;line-height:1.5;opacity:.9}.choices{display:grid;gap:9px;margin-top:14px}.choices button{border:1px solid #d8b36a77;background:#243644;color:var(--cream);border-radius:12px;padding:14px;font-weight:750;text-align:left}.choices button span{display:block;color:#b5c8c5;font-size:12px;font-weight:500;margin-top:4px}.status{position:absolute;right:12px;top:132px;background:#101923bb;border-radius:9px;padding:7px 10px;font-size:11px;color:#a6e7c8}.status.bad{color:#ff9b9b}.toast{position:absolute;bottom:145px;left:50%;transform:translateX(-50%);background:#101923ed;border:1px solid #d8b36a77;padding:10px 14px;border-radius:12px;font-size:13px;display:none;max-width:90vw;text-align:center}.foot{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:9px;opacity:.5;white-space:nowrap}@media(min-width:800px){.dpad{transform:scale(1.1);transform-origin:bottom left}.actions{flex-direction:row}.hint{top:100px}}
+
+/* SquadWatch-style third-person controls */
+#hotel3d{touch-action:none} .actions{gap:7px}.dodgeRow{display:flex;gap:7px;pointer-events:auto}.dodgeBtn{min-width:0;flex:1;padding:11px 9px;font-size:11px;border-color:#65c9d6;background:#102b38e8;color:#e9fbff}.dodgeBtn:active{background:#287c89}.ctl{width:100%;height:100%}.hint{pointer-events:none}
+@media(max-width:520px){.bottom{left:8px;right:8px;gap:7px}.dpad{grid-template-columns:44px 44px 44px;grid-template-rows:44px 44px 44px;gap:4px}.action{min-width:104px;padding:11px 9px}.dodgeBtn{font-size:10px;padding:10px 5px}}
 </style>
 </head>
 <body>
@@ -13,7 +17,7 @@
 <div class="top"><div class="brand"><strong>HOTEL: LAST FLOOR</strong><small>LUXURY • SURVIVAL • SOCIAL</small></div><div class="pill" id="money">$250</div></div>
 <div class="hint" id="hint">Explore the grand lobby • Walk with the controls</div>
 <div class="status" id="checks">COLLISION CHECKS: RUNNING</div>
-<div class="bottom"><div class="dpad"><button class="ctl up" data-dir="up">▲</button><button class="ctl left" data-dir="left">◀</button><button class="ctl down" data-dir="down">▼</button><button class="ctl right" data-dir="right">▶</button></div><div class="actions"><button class="action" id="interact">INTERACT</button><button class="action primary" id="shopBtn">HOTEL BOUTIQUE</button></div></div>
+<div class="bottom"><div class="dpad"><button class="ctl up" data-dir="up">▲</button><button class="ctl left" data-dir="left">◀</button><button class="ctl down" data-dir="down">▼</button><button class="ctl right" data-dir="right">▶</button></div><div class="actions"><div class="dodgeRow"><button class="action dodgeBtn" id="dodgeLeft">DODGE ◀</button><button class="action dodgeBtn" id="dodgeRight">DODGE ▶</button></div><button class="action" id="interact">INTERACT</button><button class="action primary" id="shopBtn">HOTEL BOUTIQUE</button></div></div>
 <div class="panel" id="menu"><h2>HOTEL CHECK-IN</h2><p>Choose a game experience. This mobile browser build is a local playtest; multiplayer and account cloud saves will be added later.</p><div class="choices"><button data-mode="top">TOP FLOOR <span>Survival arena • 30 players enter, one winner</span></button><button data-mode="doom">DOOM HALLWAY <span>Trap course • 20 race, 3 win</span></button><button data-mode="home">JUST WANNA GO HOME <span>Solo mini quest • Find the exit</span></button><button data-mode="lobby">RETURN TO LOBBY <span>Back to the hotel hub</span></button></div></div>
 <div class="panel" id="shop"><h2>HOTEL BOUTIQUE</h2><p>Spend your playtest money on luxury upgrades.</p><div class="choices" id="shopItems"></div><button class="action" id="shopClose">CLOSE</button></div>
 <div class="toast" id="toast"></div><div class="foot">MOBILE PLAYTEST • WALLS HAVE SOLID COLLISION • PROTOTYPE VERSION</div>
@@ -254,21 +258,94 @@ part(avatar,.19,.72,.2,black,-.14,.36,0);part(avatar,.19,.72,.2,black,.14,.36,0)
 part(avatar,.24,.14,.34,white,-.14,.07,.045);part(avatar,.24,.14,.34,white,.14,.07,.045);
 part(avatar,.17,.62,.18,blue,-.34,1.08,0);part(avatar,.17,.62,.18,blue,.34,1.08,0);
 part(avatar,.08,.1,.035,black,-.105,1.82,.205);part(avatar,.08,.1,.035,black,.105,1.82,.205);
-const playerState={x:0,z:12,yaw:0,speed:5.2};avatar.position.set(0,0,12);
-const colliders=[[-27,0, .6,42],[27,0,.6,42],[0,-21,54,.6],[-19,21,.6,.6],[19,21,.6,.6]];
+const playerState={x:0,z:12,yaw:0,speed:5.2};
+avatar.position.set(0,0,12);
+const colliders=[[-27,0,.6,42],[27,0,.6,42],[0,-21,54,.6],[-19,21,.6,.6],[19,21,.6,.6]];
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();
 const ray=new THREE.Raycaster();
-function movePlayer(dt){let dx=(window.hotelKeys?.right?1:0)-(window.hotelKeys?.left?1:0),dz=(window.hotelKeys?.down?1:0)-(window.hotelKeys?.up?1:0);if(!dx&&!dz)return;const n=Math.hypot(dx,dz);dx/=n;dz/=n;const nx=playerState.x+dx*playerState.speed*dt,nz=playerState.z+dz*playerState.speed*dt;
-if(!isBlocked(nx,playerState.z))playerState.x=nx;if(!isBlocked(playerState.x,nz))playerState.z=nz;playerState.yaw=Math.atan2(dx,dz);avatar.rotation.y=playerState.yaw;avatar.position.set(playerState.x,0,playerState.z);}
 window.hotelKeys={up:false,down:false,left:false,right:false};
-const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};
-addEventListener('keydown',e=>{const k=map[e.key]||map[e.key.toLowerCase()];if(k)window.hotelKeys[k]=true;});
-addEventListener('keyup',e=>{const k=map[e.key]||map[e.key.toLowerCase()];if(k)window.hotelKeys[k]=false;});
-document.querySelectorAll('[data-dir]').forEach(b=>{const d=b.dataset.dir;const start=e=>{e.preventDefault();window.hotelKeys[d]=true;};const stop=e=>{e.preventDefault();window.hotelKeys[d]=false;};b.addEventListener('pointerdown',start);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,stop));});
-const hint=document.getElementById('hint');hint.textContent='3D HOTEL LOBBY • Move with the arrows or WASD • Human-scale architecture';
+let cameraYaw=0,cameraPitch=.12,cameraSensitivity=.0045,cameraPointer=null,lastCameraPoint=null;
+let dodgeVelocity=new THREE.Vector3(),dodgeTimer=0,dodgeCooldown=0,walkPhase=0;
+const forward=new THREE.Vector3(),rightVec=new THREE.Vector3(),moveVec=new THREE.Vector3(),desiredCamera=new THREE.Vector3(),cameraTarget=new THREE.Vector3(),lookTarget=new THREE.Vector3();
+function startDodge(side){
+ if(dodgeCooldown>0)return;
+ const right=new THREE.Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
+ dodgeVelocity.copy(right).multiplyScalar(side*12.5);
+ dodgeTimer=.24;dodgeCooldown=.72;
+ avatar.rotation.z=side*.16;
+}
+document.getElementById('dodgeLeft').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();startDodge(-1)});
+document.getElementById('dodgeRight').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();startDodge(1)});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();const map={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};if(map[e.key]||map[k])window.hotelKeys[map[e.key]||map[k]]=true;if(k==='q')startDodge(-1);if(k==='c')startDodge(1);});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();const map={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};if(map[e.key]||map[k])window.hotelKeys[map[e.key]||map[k]]=false;});
+document.querySelectorAll('[data-dir]').forEach(b=>{const d=b.dataset.dir;const start=e=>{e.preventDefault();window.hotelKeys[d]=true;};const stop=e=>{e.preventDefault();window.hotelKeys[d]=false;};b.addEventListener('pointerdown',start);['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>b.addEventListener(ev,stop));});
+function movePlayer(dt){
+ const inputX=(window.hotelKeys.right?1:0)-(window.hotelKeys.left?1:0);
+ const inputY=(window.hotelKeys.down?1:0)-(window.hotelKeys.up?1:0);
+ forward.set(-Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
+ rightVec.set(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
+ moveVec.copy(forward).multiplyScalar(-inputY).addScaledVector(rightVec,inputX);
+ const inputAmount=Math.min(1,moveVec.length());
+ if(moveVec.lengthSq()>1)moveVec.normalize();
+ const speed=playerState.speed*(dodgeTimer>0?1.04:1);
+ const step=moveVec.clone().multiplyScalar(speed*dt);
+ step.addScaledVector(dodgeVelocity,dt);
+ const previousX=playerState.x,previousZ=playerState.z;
+ const nextX=playerState.x+step.x,nextZ=playerState.z+step.z;
+ // Resolve each axis independently so the avatar slides along walls instead of sticking.
+ if(!isBlocked(nextX,playerState.z))playerState.x=nextX;
+ if(!isBlocked(playerState.x,nextZ))playerState.z=nextZ;
+ if(dodgeTimer>0){dodgeTimer=Math.max(0,dodgeTimer-dt);dodgeVelocity.multiplyScalar(Math.exp(-dt*9));}
+ else{dodgeVelocity.set(0,0,0);avatar.rotation.z+=(0-avatar.rotation.z)*Math.min(1,dt*10);}
+ dodgeCooldown=Math.max(0,dodgeCooldown-dt);
+ if(inputAmount>.05){
+   const desiredYaw=Math.atan2(moveVec.x,-moveVec.z);
+   const delta=Math.atan2(Math.sin(desiredYaw-avatar.rotation.y),Math.cos(desiredYaw-avatar.rotation.y));
+   avatar.rotation.y+=delta*Math.min(1,dt*13);
+   walkPhase+=dt*10*(.5+inputAmount*.5);
+   avatar.position.y=.035+Math.abs(Math.sin(walkPhase))*.055*inputAmount;
+   avatar.rotation.z+=(Math.max(-.12,Math.min(.12,-inputX*.09))-avatar.rotation.z)*Math.min(1,dt*8);
+ }else{
+   avatar.position.y+=(0-avatar.position.y)*Math.min(1,dt*10);
+ }
+ playerState.yaw=avatar.rotation.y;
+ avatar.position.x=playerState.x;avatar.position.z=playerState.z;
+}
+const hint=document.getElementById('hint');
+hint.textContent='HOTEL LOBBY • Move with the left controls • Drag the right side to look • DODGE to evade';
+const view=document.getElementById('hotel3d');
+view.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+ if(e.clientX<innerWidth*.36)return;
+ cameraPointer=e.pointerId;lastCameraPoint={x:e.clientX,y:e.clientY};
+ try{view.setPointerCapture(e.pointerId)}catch(_){}
+ e.preventDefault();
+});
+view.addEventListener('pointermove',e=>{
+ if(cameraPointer!==e.pointerId||!lastCameraPoint)return;
+ const dx=THREE.MathUtils.clamp(e.clientX-lastCameraPoint.x,-70,70);
+ const dy=THREE.MathUtils.clamp(e.clientY-lastCameraPoint.y,-70,70);
+ cameraYaw-=dx*cameraSensitivity;
+ cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.003,-.18,.52);
+ lastCameraPoint={x:e.clientX,y:e.clientY};e.preventDefault();
+});
+function stopCameraDrag(e){if(cameraPointer!==null&&(e.pointerId===undefined||e.pointerId===cameraPointer)){cameraPointer=null;lastCameraPoint=null;}}
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>view.addEventListener(ev,stopCameraDrag));
+addEventListener('blur',()=>{Object.keys(window.hotelKeys).forEach(k=>window.hotelKeys[k]=false);stopCameraDrag({});});
 let last=performance.now();
-function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;movePlayer(dt);const target=new THREE.Vector3(playerState.x,1.25,playerState.z);const behind=new THREE.Vector3(Math.sin(playerState.yaw)*5,3.1,Math.cos(playerState.yaw)*5);const desired=target.clone().add(behind);camera.position.lerp(desired,.12);camera.lookAt(target.clone().add(new THREE.Vector3(0,.65,0)));renderer.render(scene,camera);requestAnimationFrame(frame);}
+function frame(now){
+ const dt=Math.min((now-last)/1000,.05);last=now;
+ movePlayer(dt);
+ cameraTarget.set(playerState.x,1.3+cameraPitch*.35,playerState.z);
+ desiredCamera.set(playerState.x+Math.sin(cameraYaw)*5.4,3.15+cameraPitch*3.0,playerState.z+Math.cos(cameraYaw)*5.4);
+ desiredCamera.x=THREE.MathUtils.clamp(desiredCamera.x,-25.2,25.2);
+ desiredCamera.z=THREE.MathUtils.clamp(desiredCamera.z,-19.2,19.2);
+ camera.position.lerp(desiredCamera,1-Math.exp(-dt*8.5));
+ lookTarget.set(playerState.x-Math.sin(cameraYaw)*1.7,1.35+cameraPitch*2.1,playerState.z-Math.cos(cameraYaw)*1.7);
+ camera.lookAt(lookTarget);
+ renderer.render(scene,camera);requestAnimationFrame(frame);
+}
 requestAnimationFrame(frame);
 })();
 </script>
