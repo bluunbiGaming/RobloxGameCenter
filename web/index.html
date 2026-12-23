@@ -10,18 +10,18 @@
 <body>
 <canvas id="game" aria-label="Hotel Last Floor game canvas"></canvas>
 <div id="hud">
-<div class="top"><div class="brand"><strong>HOTEL: LAST FLOOR</strong><small>LUXURY • SURVIVAL • SOCIAL</small></div><div class="pill" id="ram">◆ 250 RAM</div></div>
+<div class="top"><div class="brand"><strong>HOTEL: LAST FLOOR</strong><small>LUXURY • SURVIVAL • SOCIAL</small></div><div class="pill" id="money">$250</div></div>
 <div class="hint" id="hint">Explore the grand lobby • Walk with the controls</div>
 <div class="status" id="checks">COLLISION CHECKS: RUNNING</div>
-<div class="bottom"><div class="dpad"><button class="ctl up" data-dir="up">▲</button><button class="ctl left" data-dir="left">◀</button><button class="ctl down" data-dir="down">▼</button><button class="ctl right" data-dir="right">▶</button></div><div class="actions"><button class="action" id="interact">INTERACT</button><button class="action primary" id="shopBtn">RAM EXCHANGE</button></div></div>
+<div class="bottom"><div class="dpad"><button class="ctl up" data-dir="up">▲</button><button class="ctl left" data-dir="left">◀</button><button class="ctl down" data-dir="down">▼</button><button class="ctl right" data-dir="right">▶</button></div><div class="actions"><button class="action" id="interact">INTERACT</button><button class="action primary" id="shopBtn">HOTEL BOUTIQUE</button></div></div>
 <div class="panel" id="menu"><h2>HOTEL CHECK-IN</h2><p>Choose a game experience. This mobile browser build is a local playtest; multiplayer and account cloud saves will be added later.</p><div class="choices"><button data-mode="top">TOP FLOOR <span>Survival arena • 30 players enter, one winner</span></button><button data-mode="doom">DOOM HALLWAY <span>Trap course • 20 race, 3 win</span></button><button data-mode="home">JUST WANNA GO HOME <span>Solo mini quest • Find the exit</span></button><button data-mode="lobby">RETURN TO LOBBY <span>Back to the hotel hub</span></button></div></div>
-<div class="panel" id="shop"><h2>RAM EXCHANGE</h2><p>Spend your playtest points on luxury upgrades.</p><div class="choices" id="shopItems"></div><button class="action" id="shopClose">CLOSE</button></div>
+<div class="panel" id="shop"><h2>HOTEL BOUTIQUE</h2><p>Spend your playtest points on luxury upgrades.</p><div class="choices" id="shopItems"></div><button class="action" id="shopClose">CLOSE</button></div>
 <div class="toast" id="toast"></div><div class="foot">MOBILE PLAYTEST • WALLS HAVE SOLID COLLISION • PROTOTYPE VERSION</div>
 </div>
 <script>
 (()=>{'use strict';
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),hint=document.getElementById('hint'),ramEl=document.getElementById('ram'),checks=document.getElementById('checks'),menu=document.getElementById('menu'),shop=document.getElementById('shop'),toastEl=document.getElementById('toast');
-let W=0,H=0,scale=1,ram=250,mode='lobby',toastTimer=0,roundTime=0,won=false;
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),hint=document.getElementById('hint'),moneyEl=document.getElementById('ram'),checks=document.getElementById('checks'),menu=document.getElementById('menu'),shop=document.getElementById('shop'),toastEl=document.getElementById('toast');
+let W=0,H=0,scale=1,money=250,mode='lobby',toastTimer=0,roundTime=0,won=false;
 const player={x:0,y:0,r:12,speed:190};
 const keys={up:false,down:false,left:false,right:false};
 let world={w:1000,h:700,walls:[],decor:[],portals:[]};
@@ -70,9 +70,15 @@ let last=performance.now();function loop(now){const dt=Math.min((now-last)/1000,
 function openMenu(){menu.style.display='block';shop.style.display='none'}function closePanels(){menu.style.display='none';shop.style.display='none'}
 document.querySelectorAll('[data-dir]').forEach(b=>{const d=b.dataset.dir;const start=e=>{e.preventDefault();keys[d]=true};const stop=e=>{e.preventDefault();keys[d]=false};b.addEventListener('pointerdown',start);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,stop))});
 window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='w'||k==='arrowup')keys.up=true;if(k==='s'||k==='arrowdown')keys.down=true;if(k==='a'||k==='arrowleft')keys.left=true;if(k==='d'||k==='arrowright')keys.right=true;if(k==='e')interact()});window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='w'||k==='arrowup')keys.up=false;if(k==='s'||k==='arrowdown')keys.down=false;if(k==='a'||k==='arrowleft')keys.left=false;if(k==='d'||k==='arrowright')keys.right=false});
-function interact(){const p=nearby();if(!p){showToast('Walk closer to a portal or the RAM Exchange.');return}if(p.type==='exit'){if(mode==='home'){ram+=100;ramEl.textContent='◆ '+ram+' RAM';showToast('Quest complete! +100 RAM points');mode='lobby';buildWorld();runCollisionTests()}else{mode='lobby';buildWorld();runCollisionTests();showToast('Back in the hotel lobby!')}return}mode=p.type;buildWorld();runCollisionTests();showToast('Entered '+p.name+' playtest!')}
+function interact(){const p=nearby();if(!p){showToast('Walk closer to a portal or the Hotel Boutique.');return}if(p.type==='exit'){if(mode==='home'){money+=100;ramEl.textContent='◆ '+ram+' Money';showToast('Quest complete! +100 Money');mode='lobby';buildWorld();runCollisionTests()}else{mode='lobby';buildWorld();runCollisionTests();showToast('Back in the hotel lobby!')}return}mode=p.type;buildWorld();runCollisionTests();showToast('Entered '+p.name+' playtest!')}
 document.getElementById('interact').addEventListener('click',interact);document.getElementById('shopBtn').addEventListener('click',()=>{shop.style.display='block';menu.style.display='none'});document.getElementById('shopClose').addEventListener('click',()=>shop.style.display='none');
-shopItems.forEach(([name,cost,desc])=>{const b=document.createElement('button');b.innerHTML=name+' — '+cost+' RAM<span>'+desc+'</span>';b.addEventListener('click',()=>{if(ram<cost){showToast('Not enough RAM yet.');return}ram-=cost;ramEl.textContent='◆ '+ram+' RAM';showToast('Purchased '+name+'! Loft customization is coming soon.');});document.getElementById('shopItems').appendChild(b)});
+shopItems.forEach(([name,cost,desc])=>{const b=document.createElement('button');b.innerHTML=name+' — '+cost+' Money<span>'+desc+'</span>';b.addEventListener('click',()=>{if(money<cost){showToast('Not enough money yet.');return}money-=cost;moneyEl.textContent=';showToast('Purchased '+name+'! Loft customization is coming soon.');});document.getElementById('shopItems').appendChild(b)});
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.mode;closePanels();if(m==='lobby'){mode='lobby';buildWorld()}else{mode=m;buildWorld()}runCollisionTests();showToast(m==='lobby'?'Checked in to the lobby.':'Loaded '+m.toUpperCase()+' challenge!')}));
+canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0){const x=(e.clientX-(W-world.w*scale)/2)/scale,y=(e.clientY-(H-world.h*scale)/2)/scale;player.x=x;player.y=y;if(blocked(x,y)){player.x=500;player.y=370;showToast('That spot is blocked by a wall.')}}});
+resize();runCollisionTests();shop.style.display='none';menu.style.display='none';requestAnimationFrame(loop);window.addEventListener('resize',resize);
+})();
+</script>
+</body></html>+money;showToast('Purchased '+name+'! Loft customization is coming soon.');});document.getElementById('shopItems').appendChild(b)});
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.mode;closePanels();if(m==='lobby'){mode='lobby';buildWorld()}else{mode=m;buildWorld()}runCollisionTests();showToast(m==='lobby'?'Checked in to the lobby.':'Loaded '+m.toUpperCase()+' challenge!')}));
 canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0){const x=(e.clientX-(W-world.w*scale)/2)/scale,y=(e.clientY-(H-world.h*scale)/2)/scale;player.x=x;player.y=y;if(blocked(x,y)){player.x=500;player.y=370;showToast('That spot is blocked by a wall.')}}});
 resize();runCollisionTests();shop.style.display='none';menu.style.display='none';requestAnimationFrame(loop);window.addEventListener('resize',resize);
