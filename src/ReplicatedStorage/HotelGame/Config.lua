@@ -3,7 +3,7 @@ local Config = {}
 
 Config.GameName = "HOTEL: LAST FLOOR"
 Config.StartingMoney = 250
-Config.DataStoreName = "HotelLastFloor_PlayerData_v2"
+Config.DataStoreName = "HotelLastFloor_PlayerData_v1"
 Config.AutoSaveSeconds = 90
 
 Config.Modes = {
