@@ -248,8 +248,8 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aaebc);scene.fog=new THREE.Fog(0x9aaebc,38,95);
-const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aaebc);scene.fog=new THREE.Fog(0x9aaebc,180,420);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,520);
 const hemi=new THREE.HemisphereLight(0xe7f1ff,0x4c3827,2.0);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffe0ad,2.2);sun.position.set(-12,24,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
 function mat(color,rough=.65,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});}
@@ -381,9 +381,9 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);c
 addEventListener('resize',resize);resize();
 const ray=new THREE.Raycaster();
 window.hotelKeys={up:false,down:false,left:false,right:false};
-let cameraYaw=0,cameraPitch=.12,cameraSensitivity=.0045,cameraPointer=null,lastCameraPoint=null;
+let cameraYaw=0,cameraPitch=.12,cameraSensitivity=.0045,cameraPointer=null,lastCameraPoint=null;\nlet cameraDragActive=false;
 // Smooth, player-centered SquadWatch-style third-person follow camera.
-const cameraDistance=7.4,cameraHeight=4.1,cameraLookHeight=1.45,cameraSmooth=7.2,cameraTurnSmooth=10.5;
+const cameraDistance=7.4,cameraHeight=4.1,cameraLookHeight=1.45,cameraSmooth=7.2,cameraTurnSmooth=10.5;\n// Keep the grand lobby shell visible from all player camera positions; no short draw distance.\nscene.traverse(o=>{if(o.isMesh){o.frustumCulled=false;}});
 let cameraYawTarget=0,cameraPitchTarget=.12,cameraInitialized=false,avatarYawTarget=0;
 let dodgeVelocity=new THREE.Vector3(),dodgeTimer=0,dodgeCooldown=0,walkPhase=0;
 const forward=new THREE.Vector3(),rightVec=new THREE.Vector3(),moveVec=new THREE.Vector3(),desiredCamera=new THREE.Vector3(),cameraTarget=new THREE.Vector3(),lookTarget=new THREE.Vector3();
@@ -492,7 +492,7 @@ hint.textContent='HOTEL LOBBY • Move with the left controls • Drag the right
 view.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'&&e.button!==0)return;
  if(e.clientX<innerWidth*.36)return;
- cameraPointer=e.pointerId;lastCameraPoint={x:e.clientX,y:e.clientY};
+ cameraPointer=e.pointerId;cameraDragActive=true;lastCameraPoint={x:e.clientX,y:e.clientY};
  try{view.setPointerCapture(e.pointerId)}catch(_){}
  e.preventDefault();
 });
