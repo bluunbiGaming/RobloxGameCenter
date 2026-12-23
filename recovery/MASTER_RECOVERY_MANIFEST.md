@@ -7,7 +7,7 @@ This file is the companion game specification for the full source backup. It rec
 - Branch: `main`
 - Browser source: `web/index.html`
 - Browser playtest: https://bluunbigaming.github.io/RobloxGameCenter/
-- Source blob SHA at this recovery snapshot: `f3d083e5a33638c6f29b114b4879b0a1a4039d45`
+- Source blob SHA at this recovery snapshot: `5b302f217c1e72f32fcb10c75f5e785e2c6cff65`
 - Exact full source backup: [HOTEL_LAST_FLOOR_MASTER_BACKUP.html](./HOTEL_LAST_FLOOR_MASTER_BACKUP.html)
 
 ## Game identity and direction
@@ -57,7 +57,7 @@ This file is the companion game specification for the full source backup. It rec
 
 ## Recovery checklist / scope truth
 - The backup HTML is an exact copy of the `web/index.html` source at the SHA above.
-- Latest code changes: corrected the player torso to the requested red material in all avatar source copies; added 3D walkable staircase steps, landing, upper balcony deck, and brass railings; then removed repeated live HTML script blocks. The live page now keeps the original base setup, one Three.js load, the newest 3D lobby/movement script, and one full elevator drop/landing/door-opening handler. The newest scene also retains the red player torso/shirt and added walkable staircase, upper-floor balcony deck, and brass railing geometry. The repeated copies are no longer in the live HTML; the recovery folder keeps the full exact source snapshot.
+- Latest audit repair: restored the clean base game script from the prior intact source and repaired its malformed shop-item loop, which had caused a JavaScript parse failure. Latest live source now has one 3D scene/renderer, one elevator start handler, no duplicate HTML IDs, and all `getElementById` references resolve. The 3D script still includes the red player torso, staircase/balcony geometry, elevator host and fall/landing sequence. Duplicate legacy script copies were removed from the live HTML; the recovery folder holds an exact full source snapshot.
 - This manifest also preserves the full design/feature requests so future rebuilding can follow them.
 - **A feature listed as a requirement is not automatically implemented or verified.** The current source is a browser playtest build; online multiplayer, fully playable mode objectives, persistent player saves, real apartment customization/invites, and a complete functioning purchase economy may still need development.
 - Before risky changes, create another dated full-source snapshot and update the manifest with its source SHA and commit.
