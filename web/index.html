@@ -324,7 +324,6 @@ function movePlayer(dt){
 }
 const hint=document.getElementById('hint');
 hint.textContent='HOTEL LOBBY • Move with the left controls • Drag the right side to look • DODGE to evade';
-const view=document.getElementById('hotel3d');
 view.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'&&e.button!==0)return;
  if(e.clientX<innerWidth*.36)return;
