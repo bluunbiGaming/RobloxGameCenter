@@ -48,7 +48,7 @@ function buildWorld(){
 function rectHit(x,y,r,b){return x+r>b.x&&x-r<b.x+b.w&&y+r>b.y&&y-r<b.y+b.h}
 function blocked(x,y){return world.walls.some(b=>rectHit(x,y,player.r,b))}
 // Regression check: verify boundary and an interior wall block movement
-function runCollisionTests(){const old=player.x;player.x=14;const boundary=blocked(player.x,player.y);player.x=190;player.y=150;const interior=blocked(player.x,player.y);player.x=old;player.y=mode==='lobby'?370:350;const pass=boundary&&interior;checks.textContent=pass?'COLLISION TESTS: PASS':'COLLISION TESTS: FAIL';checks.className='status'+(pass?'':' bad');return pass}
+function runCollisionTests(){const oldX=player.x,oldY=player.y;player.x=14;player.y=350;const boundary=blocked(player.x,player.y);const solid=world.walls.find(b=>b.w>8&&b.h>8&&b.x>28&&b.y>28&&b.x+b.w<972&&b.y+b.h<672);let interior=false;if(solid){player.x=solid.x+solid.w/2;player.y=solid.y+solid.h/2;interior=blocked(player.x,player.y)}player.x=oldX;player.y=oldY;const pass=boundary&&interior;checks.textContent=pass?'COLLISION TESTS: PASS':'COLLISION TESTS: FAIL';checks.className='status'+(pass?'':' bad');return pass}
 function move(dx,dy){let nx=player.x+dx;if(!blocked(nx,player.y))player.x=nx;let ny=player.y+dy;if(!blocked(player.x,ny))player.y=ny;player.x=Math.max(player.r+28,Math.min(world.w-player.r-28,player.x));player.y=Math.max(player.r+28,Math.min(world.h-player.r-28,player.y))}
 function showToast(t){toastEl.textContent=t;toastEl.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.style.display='none',2400)}
 function nearby(){return world.portals.find(p=>player.x>p.x-45&&player.x<p.x+p.w+45&&player.y>p.y-45&&player.y<p.y+p.h+45)}
