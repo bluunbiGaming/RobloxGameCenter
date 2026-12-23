@@ -3,8 +3,8 @@
 A Roblox Luau project for the luxury-hotel social hub + survival game. This repository is the game project; BluunbiRoom is only a visual/style reference and is not modified.
 
 ## First playable foundation
-- Procedurally builds a luxury hotel lobby with marble-inspired floors, gold trim, chandeliers, three themed mode portals, and a RAM points exchange machine.
-- Server-owned leaderstats and point awards; DataStore save/load for points and loft level (DataStores require a published Roblox experience and Studio API access enabled).
+- Procedurally builds a luxury hotel lobby with marble-inspired floors, gold trim, chandeliers, three themed mode portals, and a hotel boutique kiosk.
+- Server-owned Money balance and purchases; DataStore save/load for cash and loft level (DataStores require a published Roblox experience and Studio API access enabled).
 - Mode queue touch pads for **TOP FLOOR** (30-player round concept), **DOOM HALLWAY** (20-player / 3 winners concept), and **JUST WANNA GO HOME** (solo challenge concept).
 - Starter client HUD and shop/loft panels.
 - Architecture separates server logic, shared configuration, and client UI.
