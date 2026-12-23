@@ -7,7 +7,7 @@ This file is the companion game specification for the full source backup. It rec
 - Branch: `main`
 - Browser source: `web/index.html`
 - Browser playtest: https://bluunbigaming.github.io/RobloxGameCenter/
-- Source blob SHA at this recovery snapshot: `14db3f7fc0f3cdbad430df810df78607054ee26e`
+- Source blob SHA at this recovery snapshot: `072388d7dd1863d9ab665a0827dbd1485ca3ed71`
 - Exact full source backup: [HOTEL_LAST_FLOOR_MASTER_BACKUP.html](./HOTEL_LAST_FLOOR_MASTER_BACKUP.html)
 
 ## Game identity and direction
@@ -57,7 +57,7 @@ This file is the companion game specification for the full source backup. It rec
 
 ## Recovery checklist / scope truth
 - The backup HTML is an exact copy of the `web/index.html` source at the SHA above.
-- Latest code changes: corrected the player torso to the requested red material in all three avatar copies and added 3D walkable staircase steps, landing, upper balcony deck, and brass railings in the main lobby scene. It restores the code that was actually present in that file at snapshot time.
+- Latest code changes: corrected the player torso to the requested red material in all avatar source copies; added 3D walkable staircase steps, landing, upper balcony deck, and brass railings; then removed repeated live HTML script blocks. The live page now keeps the original base setup, one Three.js load, the newest 3D lobby/movement script, and one full elevator drop/landing/door-opening handler. The repeated copies are no longer in the live HTML; the recovery folder keeps the full exact source snapshot.
 - This manifest also preserves the full design/feature requests so future rebuilding can follow them.
 - **A feature listed as a requirement is not automatically implemented or verified.** The current source is a browser playtest build; online multiplayer, fully playable mode objectives, persistent player saves, real apartment customization/invites, and a complete functioning purchase economy may still need development.
 - Before risky changes, create another dated full-source snapshot and update the manifest with its source SHA and commit.
