@@ -340,10 +340,12 @@ function movePlayer(dt){
  if(dodgeTimer>0){dodgeTimer=Math.max(0,dodgeTimer-dt);dodgeVelocity.multiplyScalar(Math.exp(-dt*9));}
  else{dodgeVelocity.set(0,0,0);avatar.rotation.z+=(0-avatar.rotation.z)*Math.min(1,dt*10);}
  dodgeCooldown=Math.max(0,dodgeCooldown-dt);
+ // Keep the avatar facing the direction the camera looks, just like SquadWatch.
+ // Camera yaw changes from right-thumb dragging; the body smoothly follows even while idle.
+ avatarYawTarget=cameraYaw;
+ const facingDelta=Math.atan2(Math.sin(avatarYawTarget-avatar.rotation.y),Math.cos(avatarYawTarget-avatar.rotation.y));
+ avatar.rotation.y+=facingDelta*(1-Math.exp(-dt*cameraTurnSmooth));
  if(inputAmount>.05){
-   avatarYawTarget=Math.atan2(moveVec.x,-moveVec.z);
-   const delta=Math.atan2(Math.sin(avatarYawTarget-avatar.rotation.y),Math.cos(avatarYawTarget-avatar.rotation.y));
-   avatar.rotation.y+=delta*(1-Math.exp(-dt*cameraTurnSmooth));
    walkPhase+=dt*10*(.5+inputAmount*.5);
    const stride=Math.sin(walkPhase)*.48*inputAmount;
    leftLeg.rotation.x=stride;rightLeg.rotation.x=-stride;
