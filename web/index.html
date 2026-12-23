@@ -1,321 +1,271 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#090d0c">
-<link rel="icon" type="image/svg+xml" href="./favicon.svg">
-<title>HOTEL: LAST FLOOR — WORLD HUB</title>
-<style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#080b0a;color:#f0eadb;font-family:Georgia,serif;touch-action:none}#gameRoot{position:fixed;inset:0;overflow:hidden;background:#080b0a;touch-action:none;overscroll-behavior:none; -webkit-user-select:none;user-select:none}#scene{position:absolute;inset:0}#scene canvas{display:block;width:100%;height:100%;outline:0;touch-action:none;-webkit-user-select:none;user-select:none}.topHud{position:absolute;top:0;left:0;right:0;padding:calc(13px + env(safe-area-inset-top)) 20px 13px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#050807d9,transparent);font:700 11px Arial,sans-serif;letter-spacing:1.5px;pointer-events:none;text-shadow:0 2px 5px #000}.brand{color:#e6d5b2}.brand span{color:#9e9a8a;font-weight:400}.topHud #stats{color:#d6c8a7}#objective{position:absolute;top:58px;left:50%;transform:translateX(-50%);font:12px Arial,sans-serif;color:#e6d8ba;text-shadow:0 2px 6px #000;text-align:center;max-width:90%;pointer-events:none}.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at center,rgba(5,8,7,.28),rgba(0,0,0,.72));transition:opacity .5s}.screen.hide{opacity:0;pointer-events:none}.eyebrow{font:10px Arial,sans-serif;letter-spacing:4px;color:#c4a978;margin-bottom:14px}.screen h1{font-size:clamp(34px,7vw,76px);line-height:.95;letter-spacing:3px;margin:0;color:#e5d8bd;text-shadow:0 4px 20px #000}.screen p{font-size:clamp(12px,2vw,17px);color:#c5bda9;margin:20px 0 25px}.screen button,.rightControls button{border:1px solid #a58a5b;background:linear-gradient(#5c4930,#2b241b);color:#f2e4c5;padding:15px 30px;font:bold 12px Arial,sans-serif;letter-spacing:2px;cursor:pointer;box-shadow:0 5px 22px #0008}.screen small{font:9px Arial,sans-serif;letter-spacing:1.5px;color:#aaa18e;margin-top:17px}#controls{position:absolute;inset:0;pointer-events:none}.hidden{display:none!important}#stickArea{position:absolute;left:max(22px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));width:126px;height:126px;border:1px solid #e4d4b34a;border-radius:50%;background:#090b0980;pointer-events:auto;touch-action:none}#stick{position:absolute;width:52px;height:52px;left:36px;top:36px;border-radius:50%;background:#c7b58c99;border:1px solid #e6d7b5;box-shadow:0 2px 12px #0008}
-#cameraStickArea{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));width:126px;height:126px;border:1px solid #8bd5ff66;border-radius:50%;background:#07111c88;pointer-events:auto;touch-action:none;display:block}
-#cameraStick{position:absolute;width:52px;height:52px;left:36px;top:36px;border-radius:50%;background:#70c9e899;border:1px solid #a8eaff;box-shadow:0 2px 12px #0009}
-#controls.outside-mode #cameraStickArea{display:none}
-.rightControls{left:50%;right:auto;transform:translateX(50%);bottom:max(22px,env(safe-area-inset-bottom))}
-.rightControls{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:max(25px,env(safe-area-inset-bottom));display:flex;gap:12px;align-items:end;pointer-events:auto}.rightControls button{padding:14px 18px;min-width:100px;border-radius:3px}.rightControls #attack{background:linear-gradient(#6c302b,#301815);border-color:#a45b4c}.rightControls #attack{display:none}#controls.outside-mode #attack{display:inline-block}#toast{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);font:12px Arial,sans-serif;letter-spacing:1px;color:#e8d8b4;text-shadow:0 2px 6px #000;pointer-events:none;text-align:center}button,#attack,#stickArea,.rightControls{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}#attack{overscroll-behavior:contain}#gameRoot.prestart .topHud,#gameRoot.prestart #objective,#gameRoot.prestart #toast{display:none!important}#gameRoot.prestart #stickArea,#gameRoot.prestart #attack{display:none!important}#gameRoot.prestart .rightControls{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;pointer-events:none}#gameRoot.prestart #action{pointer-events:auto;min-width:210px;padding:20px 34px;font-size:15px}#getUp{background:linear-gradient(#526b61,#1d3029)!important;border-color:#9ab7a5!important}#startScreen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.34);z-index:10}#startScreen button{min-width:190px;padding:20px 34px;border:1px solid #c4a978;background:linear-gradient(#5c4930,#2b241b);color:#f2e4c5;font:bold 15px Arial,sans-serif;letter-spacing:3px;box-shadow:0 6px 28px #000b;touch-action:manipulation}#gameRoot.mission-hud .rightControls{display:flex;gap:7px;align-items:center;bottom:max(18px,env(safe-area-inset-bottom));right:max(10px,env(safe-area-inset-right));left:auto;transform:none}#gameRoot.mission-hud .rightControls #attack{display:inline-block;min-width:86px;min-height:58px;border-radius:14px;background:linear-gradient(160deg,#c84b3e,#641d20);border:2px solid #ffb09a;font-weight:900;letter-spacing:1px}#dodgeLeft,#dodgeRight{display:none;min-width:66px!important;min-height:54px;padding:8px!important;border-radius:13px!important;background:linear-gradient(160deg,#235d7b,#102c45)!important;border:1px solid #80dfff!important;color:#eafaff;font:900 9px Arial!important}#gameRoot.mission-hud #dodgeLeft,#gameRoot.mission-hud #dodgeRight{display:inline-block}@media(max-width:650px){#gameRoot.mission-hud .rightControls{right:8px;bottom:max(12px,env(safe-area-inset-bottom));gap:5px}#gameRoot.mission-hud .rightControls #attack{min-width:72px;min-height:54px;padding:10px}#dodgeLeft,#dodgeRight{min-width:57px!important;min-height:50px;font-size:8px!important}#combatWeaponSelector{bottom:88px;right:8px;width:min(164px,42vw);padding:6px}#combatWeaponSelector button{padding:7px;font-size:9px}}
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101923"><title>HOTEL: LAST FLOOR — Mobile Playtest</title>
 <style>
-#manualView{margin-top:12px}
-.manualBack{width:100%;padding:10px;margin:0 0 10px;border:1px solid #8b79aa;border-radius:10px;background:#201a2e;color:#eee7ff;font-weight:800;text-align:left}
-.manualCover{padding:17px 14px;border:1px solid #9c82c8;border-radius:15px;background:linear-gradient(145deg,#33264b,#111321 70%);box-shadow:inset 0 0 24px #9b72c522}
-.manualEyebrow{font-size:9px;letter-spacing:2px;color:#a9eaff;font-weight:800}
-.manualCover h3{font-size:29px;line-height:.95;letter-spacing:2px;margin:14px 0 9px;color:#fff}
-.manualCover p{font-size:9px;letter-spacing:1px;line-height:1.5;color:#d4c9e6;margin:0 0 12px}
-.manualCover span{font-size:8px;color:#8bdcf0;letter-spacing:1px}
-.manualChoose{font-size:10px;letter-spacing:1.5px;color:#c8b9e0;font-weight:900;margin:15px 2px 8px}
-#manualCategories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.manualCategory{padding:10px 7px;border:1px solid #66547f;border-radius:10px;background:#211a30;color:#eee7ff;font-size:10px;font-weight:800;text-align:left}
-.manualCategory.active{border-color:#70dcf7;background:linear-gradient(110deg,#174458,#29203b);color:#fff;box-shadow:0 0 12px #48c9f333}
-.manualEntry{padding:11px;margin:8px 0;border:1px solid #55466e;border-radius:11px;background:#1a1725}
-.manualEntry strong{display:block;color:#9ce9ff;font-size:11px;letter-spacing:.5px;margin-bottom:5px}
-.manualEntry p{font-size:10px;line-height:1.5;color:#e0d8eb;margin:0}
-.manualEntry small{display:block;color:#b9a9ce;font-size:9px;line-height:1.4;margin-top:6px}
-.manualNote{font-size:9px;line-height:1.45;color:#b8a9ca;margin:12px 3px}
-#unlockFilters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}.unlockFilter{padding:8px 4px;border:1px solid #66547f;border-radius:9px;background:#211a30;color:#d8cde8;font-size:9px;font-weight:800}.unlockFilter.active{border-color:#72e7ff;background:#174458;color:#fff}.unlockProgressTrack{height:8px;border-radius:99px;background:#080a12;border:1px solid #55466e;overflow:hidden;margin:10px 0}#unlockProgressFill{height:100%;width:0;background:linear-gradient(90deg,#4bbfe9,#c59cff);box-shadow:0 0 12px #6deaff}.unlockLegend{display:flex;justify-content:space-between;color:#b9a9ce;font-size:8px;font-weight:900;letter-spacing:.7px;margin:10px 2px}#unlockGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-bottom:12px}
-#unlockGrid{max-height:none;overflow:visible}
-#unlockPanel,#unlocksView,#manualView,.phoneScrollable,.contentScrollable{min-height:0;max-height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
-.unlockCard{position:relative;min-width:0;min-height:132px;padding:9px;border:1px solid #6b5a82;border-radius:12px;background:linear-gradient(145deg,#252035,#15131f);overflow:hidden}.unlockCard.unlocked{border-color:#62dff5;background:linear-gradient(145deg,#174153,#22203a);box-shadow:inset 0 0 18px #55dfff19}.unlockCard.locked{filter:saturate(.25);background:linear-gradient(145deg,#11111a,#191722);border-color:#393343}.unlockArt{height:64px;border-radius:8px;display:grid;place-items:center;font-size:35px;background:radial-gradient(circle at 50% 30%,#5d4a80,#171827 72%);margin-bottom:7px}.unlockCard.unlocked .unlockArt{background:radial-gradient(circle at 50% 30%,#267d98,#19243a 72%)}.unlockCard.locked .unlockArt{background:linear-gradient(145deg,#25232b,#17161d);color:#625d68}.unlockLevel{position:absolute;top:14px;left:14px;padding:3px 6px;border-radius:6px;background:#090b14d9;color:#d5f8ff;font-size:8px;font-weight:900}.unlockState{position:absolute;top:14px;right:14px;color:#8bf0ff;font-size:9px;font-weight:900}.unlockCard.locked .unlockState{color:#827c89}.unlockName{font-size:10px;font-weight:900;line-height:1.25;color:#fff;margin:3px 0}.unlockMeta{font-size:8px;line-height:1.35;color:#c4b8d6}.unlockCard.locked .unlockName,.unlockCard.locked .unlockMeta{color:#89838f}.unlockEmpty{grid-column:1/-1;color:#c4b8d6;font-size:10px;text-align:center;padding:18px}@media(max-width:360px){#unlockGrid{gap:6px}.unlockCard{padding:7px;min-height:125px}.unlockArt{height:58px}}</style></style>
-<style>
-@media(max-height:560px){
- #worldSelector{padding:6px;align-items:flex-start;overflow-y:auto}
- #worldSelectorCard{width:min(520px,96vw);max-height:calc(100dvh - 12px);padding:12px;overflow-y:auto;overscroll-behavior:contain}
- #worldSelectorCard h2{font-size:clamp(18px,4vh,25px);margin:5px 0 6px}
- #worldSelectorCard p{margin:0 0 8px;font-size:10px}
- #travelEarthCity,#travelMars,#travelNeptune,#travelWarehouse,#travelHomeBaseBoss{padding:9px 11px;margin-bottom:6px;gap:3px}
- #travelEarthCity strong,#travelMars strong,#travelNeptune strong,#travelWarehouse strong,#travelHomeBaseBoss strong{font-size:12px}
- #travelEarthCity span,#travelMars span,#travelNeptune span,#travelWarehouse span,#travelHomeBaseBoss span{font-size:10px}
- #worldSelectorClose{padding:9px}
-}
-@media(max-width:420px){#worldSelectorCard{width:96vw;padding:10px}}
-</style><style>#bossRoomTimer{display:none;position:absolute;z-index:8;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:8px 16px;border:1px solid #ff9c66;border-radius:9px;background:linear-gradient(180deg,#30130fdc,#090d16ed);box-shadow:0 0 24px #ff4a2438;color:#ffd5b6;font:900 11px Arial,sans-serif;letter-spacing:1.7px;text-align:center;white-space:nowrap;text-shadow:0 2px 5px #000}#bossRoomTimer strong{display:block;margin-top:3px;color:#fff;font-size:clamp(25px,6vw,36px);letter-spacing:3px;font-variant-numeric:tabular-nums}#bossRoomTimer.breach{border-color:#ff4b32;color:#ffb6a0;animation:breachPulse .28s infinite alternate}@keyfMONEYes breachPulse{to{box-shadow:0 0 32px #ff321f;background:#57150f}}#gameRoot.mission-hud #bossRoomTimer{display:block}</style>
-<style>
-.topHud{z-index:5;align-items:flex-start;gap:14px;padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 12px max(14px,env(safe-area-inset-left));font-family:Arial,sans-serif;letter-spacing:.6px}
-.hudLeft{display:flex;flex-direction:column;gap:8px;min-width:148px}.hudLeft .brand{font-size:10px;letter-spacing:1.3px}
-.statusMeters{display:flex;flex-direction:column;gap:5px;width:clamp(132px,25vw,205px)}
-.meterLabel{display:flex;justify-content:space-between;align-items:center;color:#f2f3ef;font-size:9px;font-weight:800;text-shadow:0 1px 4px #000}
-.meterLabel b{font-size:9px;color:#fff}.meterTrack{height:6px;background:#101820d9;border:1px solid #ffffff66;border-radius:2px;overflow:hidden;box-shadow:0 1px 5px #0009}
-.meterTrack i{display:block;height:100%;width:100%;transition:width .18s ease}.healthFill{background:linear-gradient(90deg,#b72e32,#f16a60)}.energyFill{background:linear-gradient(90deg,#bd8c25,#f1d36d)}.ammoFill{background:linear-gradient(90deg,#267ab7,#76c8f5)}
-.hudRight{display:flex;flex-direction:column;align-items:flex-end;gap:7px;padding-top:2px;text-shadow:0 2px 5px #000}
-.walletLine{display:flex;align-items:baseline;gap:9px;justify-content:flex-end;white-space:nowrap}
-.walletLine span{font-size:9px;letter-spacing:1.5px;color:#e2d8c2;font-weight:800}
-.walletLine strong{font-size:clamp(15px,3.3vw,21px);letter-spacing:.5px;color:#fff;font-weight:900;font-variant-numeric:tabular-nums}
-.walletLine:last-of-type strong{color:#70e2f0}
-#objective{z-index:4}
-@media(max-width:480px){.topHud{padding-left:10px;padding-right:10px}.hudLeft .brand{font-size:8px}.statusMeters{width:128px}.meterLabel,.meterLabel b,.walletLine span{font-size:8px}.walletLine strong{font-size:15px}}
-#gameRoot.prestart #controls{display:none!important}
-#startScreen{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;background:#050706;color:#f2e4c5;text-align:center}
-#startScreen.hidden{display:none!important}
-#startScreen .startTitle{font:900 clamp(28px,7vw,54px)/1 Arial,sans-serif;letter-spacing:5px;color:#f0e5ce;text-shadow:0 4px 24px #000}
-#startGameButton{width:min(82vw,440px);min-height:104px;padding:28px 34px;border:2px solid #d2b77f;border-radius:8px;background:linear-gradient(180deg,#82643b,#382819);color:#fff0d0;font:900 clamp(22px,5vw,32px) Arial,sans-serif;letter-spacing:4px;box-shadow:0 10px 38px #000c,inset 0 1px #fff5;touch-action:manipulation}
-#startGameButton:active{transform:scale(.98);background:linear-gradient(180deg,#9a7748,#493421)}
-
-#phoneButton{position:absolute;z-index:14;right:max(18px,env(safe-area-inset-right));bottom:max(165px,calc(env(safe-area-inset-bottom) + 145px));width:66px;height:66px;border:2px solid #a98bdb;border-radius:20px;background:linear-gradient(145deg,#35234e,#11101b);color:#f3eaff;box-shadow:0 8px 25px #000b,inset 0 1px #ffffff33;font:900 10px Arial,sans-serif;letter-spacing:1px;display:none;align-items:center;justify-content:center;flex-direction:column;gap:3px;pointer-events:auto;touch-action:manipulation}
-#phoneButton .phoneGlyph{font-size:25px;line-height:1}
-#phoneButton.combat-settings{position:relative;inset:auto;width:100%;height:34px;min-height:34px;margin-top:2px;border:1px solid #78dff5;border-radius:8px;background:linear-gradient(135deg,#17394b,#101d2b);color:#e8fbff;box-shadow:0 3px 12px #0008;font-size:9px;letter-spacing:1.3px;display:flex;flex-direction:row;gap:7px;justify-content:center;align-items:center;}
-#phoneButton.combat-settings .phoneGlyph{font-size:15px;}
-#phoneButton:active{transform:scale(.96)}
-#gameRoot.started #phoneButton{display:flex}
-#phonePanel{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:14px;background:#02030acc;font-family:Arial,sans-serif;touch-action:pan-y}
-#phonePanel{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-#phoneDevice{display:flex;flex-direction:column;min-height:0;max-height:calc(100dvh - 28px)}
-#phoneScreen{min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
-#manualView{max-height:none;overflow:visible}
-#manualView *{max-width:100%;overflow-wrap:anywhere}
-
-#phonePanel.open{display:flex}
-#phoneDevice{width:min(330px,88vw);height:min(650px,82vh);min-height:270px;padding:10px;border:3px solid #a18bbd;border-radius:34px;background:linear-gradient(145deg,#292333,#09090f);box-shadow:0 22px 80px #000e,inset 0 0 0 1px #ffffff30}
-#phoneScreen{height:100%;overflow:auto;border-radius:24px;padding:18px 15px;background:radial-gradient(ellipse at 50% 0,#40305d,#11101a 58%);color:#f4efff}
-#phoneStatus{display:flex;justify-content:space-between;color:#c7b7e2;font-size:10px;letter-spacing:1px;margin-bottom:18px}
-#phoneTitle{font-size:20px;font-weight:900;letter-spacing:2px;margin:0 0 5px}
-#phoneSubtitle{font-size:11px;color:#bdb1d0;line-height:1.45;margin:0 0 17px}
-.phoneApp{width:100%;display:flex;align-items:center;gap:12px;margin:9px 0;padding:13px;border:1px solid #9279b6;border-radius:13px;background:linear-gradient(110deg,#342648,#1b1827);color:#f5edff;text-align:left;font-weight:800;font-size:12px;letter-spacing:.7px;touch-action:manipulation}
-.phoneApp .appIcon{width:37px;height:37px;display:grid;place-items:center;border-radius:10px;background:#a17bd833;font-size:21px}
-.phoneApp small{display:block;margin-top:4px;color:#c5b6da;font-size:10px;font-weight:400;letter-spacing:0}
-#phoneRecover{border-color:#d2a16b;background:linear-gradient(110deg,#563b2b,#2b1d1a)}
-#phoneClose{width:100%;margin-top:10px;padding:12px;border:1px solid #77658f;border-radius:12px;background:#171522;color:#eee5ff;font-weight:800;touch-action:manipulation}
-#phoneSafeNote{margin:12px 3px 0;color:#b9adc9;font-size:10px;line-height:1.45;text-align:center}
-#gameRoot.prestart #phoneButton,#gameRoot.prestart #phonePanel{display:none!important}
-
-#startScreen{overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at center,#172033 0%,#090d18 54%,#03050a 100%)}
-#startScreen:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(0deg,transparent 0 3px,#ffffff08 4px,transparent 5px),linear-gradient(135deg,#18263c88,#080b1488);pointer-events:none}
-.comment-wall{position:absolute;inset:0;z-index:0;display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));grid-auto-rows:minmax(100px,1fr);gap:12px;padding:62px 22px 28px;overflow:hidden;opacity:.86;transform:rotate(-1deg) scale(1.035);pointer-events:none}
-.comment-topbar{position:absolute;top:0;left:0;right:0;height:42px;z-index:1;display:flex;align-items:center;gap:16px;padding:0 18px;background:#070a12eF;border-bottom:1px solid #8db9df55;color:#b9cce0;font:800 10px Arial,sans-serif;letter-spacing:1.5px}
-.comment-topbar .live{color:#ff6e79}.comment-topbar .live:before{content:"●";margin-right:6px}
-.comment-card{align-self:stretch;min-height:90px;padding:11px 12px;border:1px solid #8ba5c455;border-radius:10px;background:linear-gradient(145deg,#19283ae8,#0d1422ed);box-shadow:0 7px 22px #0009;color:#e7edf7;font:11px/1.35 Arial,sans-serif;transform:rotate(var(--tilt,0deg))}
-.comment-card:nth-child(3n){border-color:#b88aff66}.comment-card:nth-child(4n){border-color:#ff8c7a66}
-.comment-user{display:flex;justify-content:space-between;gap:8px;margin-bottom:7px;color:#8fc9ff;font-size:9px;font-weight:900;letter-spacing:.7px}
-.comment-user span:last-child{color:#8292a8;font-weight:500}
-.comment-copy{font-size:clamp(10px,1.15vw,13px);font-weight:700;color:#f2f4fa}
-.comment-reactions{margin-top:8px;color:#a9b9ce;font-size:9px}
-.start-center{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:18px;padding:30px 24px;border:1px solid #a8c8e066;border-radius:18px;background:linear-gradient(145deg,#0c1425dd,#080b14eF);box-shadow:0 20px 70px #000d,0 0 50px #5a8fc422;backdrop-filter:blur(10px);max-width:min(560px,92vw)}
-#startScreen .startTitle{font:900 clamp(28px,7vw,54px)/1 Arial,sans-serif;letter-spacing:5px;color:#f3f6ff;text-shadow:0 0 22px #7fc6ff66,0 4px 20px #000}
-#startGameButton{position:relative;z-index:4;width:min(82vw,440px);min-height:104px;padding:28px 34px;border:2px solid #8bd5ff;border-radius:10px;background:linear-gradient(180deg,#267bb0,#14304e);color:#fff;font:900 clamp(22px,5vw,32px) Arial,sans-serif;letter-spacing:4px;box-shadow:0 10px 38px #000c,0 0 28px #51baff55,inset 0 1px #fff8;touch-action:manipulation;cursor:pointer}
-#startGameButton:active{transform:scale(.98);background:linear-gradient(180deg,#389bd3,#1b4269)}
-#startGameButton:disabled{opacity:.75}
-@media(max-width:650px){.comment-wall{grid-template-columns:repeat(2,minmax(130px,1fr));grid-auto-rows:minmax(85px,1fr);gap:8px;padding:52px 9px 14px}.comment-card{padding:8px;font-size:10px}.comment-card:nth-child(n+9){display:none}.comment-topbar{height:34px;padding:0 10px;font-size:8px;gap:9px}.start-center{padding:22px 12px;gap:14px;background:#080d18ee}#startScreen .startTitle{letter-spacing:3px}}
-/* Health, energy and ammo are mission-only HUD elements; keep home-base HUD clean. */
-.statusMeters{display:none!important}
-#gameRoot.mission-hud .statusMeters{display:flex!important}
-#combatWeaponSelector{display:none;position:absolute;right:12px;bottom:92px;z-index:18;width:min(190px,43vw);padding:8px;border:1px solid #6eddf5;border-radius:10px;background:#071522ef;box-shadow:0 4px 20px #0009;color:#e9faff;font:800 10px Arial;gap:5px}
-#gameRoot.mission-hud #combatWeaponSelector{display:grid}
-#combatWeaponSelector .weaponSelectTitle{font-size:9px;letter-spacing:1.4px;color:#78eaff;padding:2px 4px 4px}
-#combatWeaponSelector button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:8px 9px;border:1px solid #3e6476;border-radius:7px;background:#102638;color:#eafaff;font:800 10px Arial;text-align:left;touch-action:manipulation}
-#combatWeaponSelector button small{font-size:8px;color:#9ebbc9}
-#combatWeaponSelector button.selected{border-color:#8fffd2;background:#17433e;box-shadow:inset 0 0 0 1px #8fffd244}
-@media(max-width:650px){#combatWeaponSelector{bottom:88px;right:8px;width:min(164px,42vw);padding:6px}#combatWeaponSelector button{padding:7px;font-size:9px}}
-
-#worldSelector{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:16px;background:#020711d9;font-family:Arial,sans-serif;touch-action:pan-y}#worldSelector.open{display:flex}#worldSelectorCard{width:min(440px,94vw);max-height:88vh;overflow:auto;padding:22px;border:1px solid #6eddf5;border-radius:16px;background:linear-gradient(145deg,#14283b,#080e19);box-shadow:0 18px 70px #000d,0 0 36px #36c9ed33;color:#eefaff;text-align:left}#worldSelectorCard h2{margin:8px 0 10px;font-size:clamp(22px,5vw,30px);letter-spacing:1px}#worldSelectorCard p{font-size:12px;line-height:1.5;color:#b8cbd7;margin:0 0 18px}.worldEyebrow{font-size:9px;font-weight:900;letter-spacing:2px;color:#74e6ff}#travelEarthCity,#travelMars,#travelNeptune,#travelWarehouse,#travelHomeBaseBoss{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;margin:0 0 9px;padding:16px;border:1px solid #75e5fa;border-radius:10px;background:linear-gradient(120deg,#174a62,#10263b);color:#fff;text-align:left;touch-action:manipulation}#travelEarthCity strong,#travelMars strong,#travelNeptune strong,#travelWarehouse strong,#travelHomeBaseBoss strong{font-size:14px;letter-spacing:.8px}#travelEarthCity span,#travelMars span,#travelNeptune span,#travelWarehouse span,#travelHomeBaseBoss span{font-size:11px;color:#bfe5ef}#travelEarthCity em,#travelMars em,#travelNeptune em,#travelWarehouse em,#travelHomeBaseBoss em{align-self:flex-end;font-style:normal;font-size:10px;font-weight:900;letter-spacing:1.4px;color:#8df0ff}#travelEarthCity{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;padding:16px;border:1px solid #75e5fa;border-radius:10px;background:linear-gradient(120deg,#174a62,#10263b);color:#fff;text-align:left;touch-action:manipulation}#travelEarthCity strong{font-size:14px;letter-spacing:.8px}#travelEarthCity span{font-size:11px;color:#bfe5ef}#travelEarthCity em{align-self:flex-end;font-style:normal;font-size:10px;font-weight:900;letter-spacing:1.4px;color:#8df0ff}.worldComingSoon{margin:15px 0;color:#8197a7;font-size:9px;font-weight:800;letter-spacing:1.4px}#worldSelectorClose{width:100%;padding:12px;border:1px solid #526b7b;border-radius:8px;background:#0d1722;color:#dceaf0;font-weight:800;touch-action:manipulation}
-</style>
-<style>
-/* Compact progression readout: visible during play without covering the 3D view. */
-.progressHud{width:clamp(116px,17vw,156px);margin-top:1px;padding:5px 6px;border:1px solid #9bd9ef55;border-radius:7px;background:linear-gradient(135deg,#071521d9,#101d2bd9);box-shadow:0 3px 11px #0007;font:800 8px Arial,sans-serif;letter-spacing:.45px;color:#dff6ff}
-.progressTop,.progressBottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.progressTop strong{font-size:9px;color:#fff}
-.progressTop span,.progressBottom span{color:#9fc8d8}
-.progressTrack{height:4px;margin:4px 0 5px;overflow:hidden;border-radius:6px;background:#07101b;border:1px solid #ffffff26}
-.progressTrack i{display:block;width:0;height:100%;border-radius:6px;background:linear-gradient(90deg,#36a9dc,#9af2ff);transition:width .25s ease}
-.progressBottom strong{color:#9af2ff;font-size:7px}
-@media(max-width:480px){.progressHud{width:112px;padding:5px}.progressTop strong{font-size:9px}.progressBottom{font-size:7px}.progressTop,.progressBottom{gap:4px}}
-</style>
-
-<style>
-/* Combat HUD: compact, safe-area aware and fully visible on narrow phones. */
-#gameRoot.mission-hud .progressHud{display:none!important;}
-#gameRoot.mission-hud #combatWeaponSelector{
-  display:flex;flex-direction:row;align-items:stretch;gap:5px;
-  left:50%;right:auto;transform:translateX(-50%);
-  bottom:calc(82px + env(safe-area-inset-bottom));
-  width:min(390px,calc(100vw - 20px));max-width:calc(100vw - 20px);
-  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
-  padding:6px;border-radius:12px;touch-action:pan-x;
-}
-#combatWeaponSelector::-webkit-scrollbar{display:none}
-#combatWeaponSelector .weaponSelectTitle{
-  display:none;
-}
-#combatWeaponSelector button{
-  flex:1 0 0;min-width:0;min-height:42px;white-space:nowrap;
-  align-items:center;justify-content:center;text-align:center;
-  padding:6px 5px;font-size:clamp(8px,2.2vw,10px);
-}
-#combatWeaponSelector button small{font-size:7px}
-#gameRoot.mission-hud .rightControls{
-  left:auto;right:max(8px,env(safe-area-inset-right));
-  bottom:max(10px,env(safe-area-inset-bottom));
-  gap:5px;max-width:calc(100vw - 16px);
-}
-#gameRoot.mission-hud .rightControls #attack{
-  min-width:clamp(64px,18vw,82px);min-height:50px;padding:8px 6px;
-  font-size:clamp(9px,2.5vw,11px);
-}
-#gameRoot.mission-hud #dodgeLeft,#gameRoot.mission-hud #dodgeRight{
-  min-width:clamp(52px,15vw,62px)!important;min-height:48px;
-  padding:6px 3px!important;font-size:clamp(7px,2vw,9px)!important;
-}
-#gameRoot.mission-hud #cameraStickArea{
-  right:auto;left:50%;transform:translateX(-50%);
-  bottom:calc(140px + env(safe-area-inset-bottom));
-  width:92px;height:92px;opacity:.52;
-}
-#gameRoot.mission-hud #cameraStick{width:38px;height:38px;left:26px;top:26px}
-@media(max-height:430px){
-  #gameRoot.mission-hud #combatWeaponSelector{bottom:calc(65px + env(safe-area-inset-bottom));padding:4px}
-  #gameRoot.mission-hud #combatWeaponSelector button{min-height:34px;padding:4px}
-  #gameRoot.mission-hud .rightControls{bottom:max(5px,env(safe-area-inset-bottom))}
-  #gameRoot.mission-hud .rightControls #attack,#gameRoot.mission-hud #dodgeLeft,#gameRoot.mission-hud #dodgeRight{min-height:42px!important}
-}
-</style>
-
-<style>
-#weaponSwitchBtn{display:none;position:absolute;right:calc(clamp(52px,15vw,62px) + 5px + (clamp(64px,18vw,82px) - 38px)/2);bottom:58px;z-index:2;width:38px;height:32px;min-width:38px!important;min-height:32px!important;padding:0!important;border:1px solid #8bd5ff!important;border-radius:9px!important;background:linear-gradient(145deg,#174b68,#0b2236)!important;color:#e8faff!important;font:900 22px Arial,sans-serif!important;line-height:1;box-shadow:0 3px 12px #000b}
-#gameRoot.mission-hud #weaponSwitchBtn{display:grid;place-items:center}
-#weaponSwitchBtn:active{transform:scale(.94)}
-</style>
-<style>
-/* Reliable touch scrolling for every in-game menu and long content panel. */
-#desktopUI{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;align-items:center;justify-content:center;padding:12px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
-#desktopPanel{width:min(680px,96vw);height:min(90dvh,980px);max-height:calc(100dvh - 24px);min-height:0;display:flex;flex-direction:column;overflow:hidden;flex:0 0 auto}
-#desktopTop,#desktopTabs{flex:0 0 auto}
-#desktopContent{display:block;flex:1 1 0;height:0;min-height:0;max-height:none;overflow-y:scroll!important;overflow-x:hidden!important;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important;scrollbar-gutter:stable;padding-bottom:28px}
-#desktopContent *{touch-action:pan-y}
-#desktopContent button,#desktopContent input{touch-action:manipulation}
-#phonePanel{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;align-items:center;justify-content:center;touch-action:pan-y;-webkit-overflow-scrolling:touch}
-#phoneDevice{max-height:calc(100dvh - 24px);min-height:0}
-#phoneScreen{height:100%;max-height:calc(100dvh - 48px);min-height:0;overflow-y:auto!important;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important;padding-bottom:32px}
-#manualView,#unlocksView{max-height:none!important;overflow:visible!important}
-#worldSelector{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;align-items:flex-start;justify-content:center;padding:12px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
-#worldSelectorCard{width:min(520px,96vw);max-height:none;height:auto;min-height:0;overflow:visible}
-#desktopContent .weaponFamily{overflow:visible}
-#desktopContent .weaponArchiveRow{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(95px,.8fr) minmax(86px,.7fr);align-items:center;gap:9px;min-height:104px;padding:12px 0;border-top:1px solid #ffffff20}
-#desktopContent .weaponArt{min-width:0;padding:7px 3px;border-radius:9px;background:radial-gradient(ellipse at center,#31576a 0%,#172733 62%,#101922 100%);box-shadow:inset 0 0 18px #36c8ed22}
-#desktopContent .weaponRender{display:block;width:100%;height:auto;min-height:58px;overflow:visible;filter:drop-shadow(0 4px 4px #0009)}
-#desktopContent .weaponDetails{display:flex;min-width:0;flex-direction:column;gap:5px;overflow-wrap:anywhere}
-#desktopContent .weaponDetails strong{font-size:13px;color:#f2fbff}
-#desktopContent .weaponDetails span{font-size:10px;color:#a9c7d2}
-#desktopContent .weaponPrice{font-size:clamp(9px,2.5vw,12px);text-align:right;color:#c9eaff;overflow-wrap:anywhere}
-@media(max-width:430px){
- #desktopUI{padding:8px}
- #desktopPanel{width:96vw;height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);padding:14px}
- #desktopTop h2{font-size:clamp(15px,4.2vw,19px);letter-spacing:1px}
- #desktopContent{font-size:13px}
- #desktopContent .weaponArchiveRow{grid-template-columns:minmax(0,1fr) minmax(74px,.72fr);gap:7px;min-height:94px}
- #desktopContent .weaponArt{grid-column:1/-1;max-height:84px;overflow:hidden}
- #desktopContent .weaponRender{height:72px;min-height:72px}
- #desktopContent .weaponPrice{font-size:10px}
-}
-@media(max-height:560px){
- #desktopPanel{height:calc(100dvh - 12px);max-height:calc(100dvh - 12px)}
- #phonePanel{align-items:flex-start}
- #phoneDevice{max-height:none}
- #phoneScreen{max-height:none}
-}
-</style>
-<style>
-/* Landscape/mobile menu scrolling: keep the complete panel reachable on short screens. */
-#gameRoot.menu-scroll-open{touch-action:pan-y!important}
-#phonePanel.open{display:flex;position:fixed;inset:0;align-items:center;justify-content:center;overflow-y:auto;overflow-x:hidden;padding:12px;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important}
-#phoneDevice{box-sizing:border-box;display:flex;flex:0 0 auto;flex-direction:column;width:min(560px,94vw);height:min(650px,calc(100dvh - 24px));max-height:calc(100dvh - 24px);min-height:0;overflow:hidden}
-#phoneScreen{box-sizing:border-box;display:block;flex:1 1 auto;width:100%;height:auto;min-height:0;max-height:none;overflow-y:auto!important;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important;scrollbar-width:thin;padding-bottom:36px}
-#manualView,#unlocksView{max-height:none!important;overflow:visible!important}
-#desktopUI.open{align-items:flex-start;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important}
-#desktopPanel{max-height:calc(100dvh - 20px);min-height:0}
-#desktopContent{overflow-y:auto!important;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important}
-#worldSelector.open{align-items:flex-start;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important}
-#worldSelectorCard{box-sizing:border-box;width:min(620px,96vw);max-height:calc(100dvh - 24px);overflow-y:auto!important;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important}
-#phonePanel,#phonePanel *,#desktopUI,#desktopUI *,#worldSelector,#worldSelector *{overscroll-behavior-y:contain}
-@media(max-height:560px){
- #phonePanel.open{align-items:flex-start;padding:8px}
- #phoneDevice{width:min(560px,96vw);height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);min-height:0;border-radius:22px}
- #phoneScreen{padding:12px 14px 30px}
- #phoneStatus{margin-bottom:10px}
- #phoneTitle{font-size:clamp(16px,4vh,20px)}
- #phoneSubtitle{margin-bottom:10px}
- .phoneApp{margin:6px 0;padding:9px}
- #phoneClose{margin-top:6px;padding:9px}
- #desktopPanel{height:calc(100dvh - 12px);max-height:calc(100dvh - 12px)}
- #worldSelector{padding:6px}
- #worldSelectorCard{max-height:calc(100dvh - 12px)}
-}
+:root{--gold:#d8b36a;--cream:#f1e7d2;--teal:#4ec6b4;--ink:#101923;--panel:#16232eea}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101923;color:var(--cream);font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}canvas{display:block;width:100vw;height:100vh;background:#16232e}#hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:env(safe-area-inset-top,10px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.brand,.pill,.panel{background:var(--panel);border:1px solid #d8b36a66;backdrop-filter:blur(10px);border-radius:14px;box-shadow:0 8px 30px #0005}.brand{padding:10px 13px}.brand strong{display:block;letter-spacing:.1em;color:var(--gold);font-size:clamp(13px,3.4vw,18px)}.brand small{font-size:11px;opacity:.8}.pill{padding:10px 12px;color:var(--gold);font-weight:800;font-size:13px}.hint{position:absolute;top:82px;left:50%;transform:translateX(-50%);background:#101923cc;border-radius:30px;padding:8px 13px;font-size:12px;white-space:nowrap;max-width:90vw;text-align:center}.bottom{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:end;gap:12px}.dpad{display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px 52px;gap:5px;pointer-events:auto}.ctl,.action{border:1px solid #d8b36a88;background:#14212ddd;color:var(--cream);font-weight:800;border-radius:15px;font-size:20px;touch-action:none;user-select:none}.ctl:active,.action:active{background:#4b6b6c}.up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}.actions{display:flex;flex-direction:column;gap:9px;pointer-events:auto}.action{font-size:12px;letter-spacing:.04em;padding:13px 15px;min-width:120px}.action.primary{background:#b88f49;color:#101923;border-color:#e9ca8d}.panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,440px);padding:20px;pointer-events:auto;text-align:center;display:none}.panel h2{color:var(--gold);margin:0 0 8px;letter-spacing:.07em}.panel p{font-size:14px;line-height:1.5;opacity:.9}.choices{display:grid;gap:9px;margin-top:14px}.choices button{border:1px solid #d8b36a77;background:#243644;color:var(--cream);border-radius:12px;padding:14px;font-weight:750;text-align:left}.choices button span{display:block;color:#b5c8c5;font-size:12px;font-weight:500;margin-top:4px}.status{position:absolute;right:12px;top:132px;background:#101923bb;border-radius:9px;padding:7px 10px;font-size:11px;color:#a6e7c8}.status.bad{color:#ff9b9b}.toast{position:absolute;bottom:145px;left:50%;transform:translateX(-50%);background:#101923ed;border:1px solid #d8b36a77;padding:10px 14px;border-radius:12px;font-size:13px;display:none;max-width:90vw;text-align:center}.foot{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:9px;opacity:.5;white-space:nowrap}@media(min-width:800px){.dpad{transform:scale(1.1);transform-origin:bottom left}.actions{flex-direction:row}.hint{top:100px}}
 </style>
 </head>
 <body>
-<div id="gameRoot">
-  <div id="scene"></div>
-  <div class="topHud"><div class="hudLeft"><div class="brand">HOTEL: LAST FLOOR <span>· WORLD HUB</span></div><div class="statusMeters">
-<div class="meter"><div class="meterLabel"><span>HEALTH</span><b id="healthValue">100</b></div><div class="meterTrack"><i id="healthFill" class="healthFill"></i></div></div>
-<div class="meter"><div class="meterLabel"><span>AMMO</span><b id="ammoValue">30/30</b></div><div class="meterTrack"><i id="ammoFill" class="ammoFill"></i></div></div>
-</div><div class="progressHud"><div class="progressTop"><span>PLAYER LEVEL</span><strong id="levelValue">LVL 1</strong></div><div class="progressTrack"><i id="xpFill"></i></div><div class="progressBottom"><span id="xpValue">0 / 100 XP</span><strong id="unlockValue">0% LEVEL TRACK</strong></div></div></div><div class="hudRight"><div class="walletLine"><span>MONEY</span><strong id="moneyValue">$250</strong></div><div id="stats" style="display:none">KILLS 0 · MONEY $0</div></div></div>
-  <div id="bossRoomTimer" aria-live="polite">WALL BREACH IN <strong>01:00</strong></div><div id="objective">Welcome to HOTEL: LAST FLOOR. Your story starts here.</div>
-  <div id="controls">
-    <div id="stickArea"><div id="stick"></div></div><div id="cameraStickArea" aria-label="Camera look control"><div id="cameraStick"></div></div>
-
-    <div class="rightControls"><button id="getUp" type="button" style="display:none">GET UP</button><button id="action">START GAME</button><button id="weaponSwitchBtn" type="button" aria-label="Switch weapon" title="Switch weapon">⇄</button><button id="attack" type="button">SHOOT</button><button id="dodgeLeft" type="button" aria-label="Dodge left">◀ DODGE</button><button id="dodgeRight" type="button" aria-label="Dodge right">DODGE ▶</button></div>
-  </div>
-
-  <button id="phoneButton" type="button" aria-label="Open player phone"><span class="phoneGlyph">▣</span><span>PHONE</span></button>
-  <div id="phonePanel" aria-label="Player phone">
-    <div id="phoneDevice"><div id="phoneScreen">
-      <div id="phoneStatus"><span>HOTEL MOBILE</span><span>● ● ●</span></div>
-      <h2 id="phoneTitle">PLAYER PHONE</h2>
-      <p id="phoneSubtitle">Your home-base companion. Open your settings, track your development, or recover from a camera-control glitch.</p>
-      <button class="phoneApp" id="phoneDevelopment" type="button"><span class="appIcon">◈</span><span>PLAYER DEVELOPMENT<small>Level, progress, collection and home growth</small></span></button>
-      <button class="phoneApp" id="phoneManual" type="button"><span class="appIcon">▤</span><span>HOTEL'S MANUAL<small>Field guide · weapons · machines · companions · worlds</small></span></button>
-      <section id="manualView" hidden>
-        <button id="manualBack" type="button" class="manualBack">← PHONE HOME</button>
-        <div class="manualCover"><div class="manualEyebrow">HOTEL: LAST FLOOR · FIELD REFERENCE</div><h3>HOTEL'S<br>MANUAL</h3><p>THE PLAYER'S GUIDE TO EQUIPMENT, SYSTEMS & WORLDS</p><span>EDITION 01 · IN-GAME GUIDE</span></div>
-        <p class="manualChoose">SELECT A CATEGORY</p>
-        <nav id="manualCategories" aria-label="Manual categories"></nav>
-        <div id="manualEntries" aria-live="polite"></div>
-      </section>
-      <button class="phoneApp" id="phoneUnlocks" type="button"><span class="appIcon">🔓</span><span>UNLOCKS<small>Level-by-level rewards · 0–165</small></span></button>
-      <section id="unlocksView" hidden><button id="unlocksBack" type="button" class="manualBack">← PHONE HOME</button>
-      <div class="manualCover"><div class="manualEyebrow">HOTEL: LAST FLOOR · PROGRESSION DATABASE</div><h3>UNLOCK<br>ARCHIVE</h3><p>EVERY LEVEL. EVERY REWARD. YOUR NEXT TARGET.</p><span id="unlockProgressText">LEVEL 0 / 165</span></div>
-      <div class="unlockProgressTrack"><div id="unlockProgressFill"></div></div><div class="unlockLegend"><span>BRIGHT = UNLOCKED</span><span>SHADED = LOCKED</span></div>
-      <nav id="unlockFilters" aria-label="Filter unlock categories"></nav><div id="unlockGrid" aria-live="polite"></div></section>
-      <button class="phoneApp" id="phoneSettings" type="button"><span class="appIcon">⚙</span><span>SETTINGS<small>Camera sensitivity, audio and movement</small></span></button>
-      <button class="phoneApp" id="phoneRecover" type="button"><span class="appIcon">↶</span><span>RECOVER GAME<small>Return to your recent safe position</small></span></button>
-      <p id="phoneSafeNote">Recovery uses a rolling checkpoint from about 5 seconds earlier. Your current MONEY, money, level and collection remain untouched.</p>
-      <button id="phoneClose" type="button">CLOSE PHONE</button>
-    </div></div>
-  </div>
-  <div id="worldSelector" aria-label="Select a world" role="dialog" aria-modal="true"><div id="worldSelectorCard"><div class="worldEyebrow">SECTOR TRANSPORTER · DESTINATION SELECT</div><h2>CHOOSE YOUR WORLD</h2><p>Choose a destination from your hotel hub. Visit your private player home or deploy to a separate world.</p><button id="travelPlayerHome" type="button"><strong>PLAYER HOME</strong><span>Open grass clearing · surrounding trees · player spawn</span><em>TRAVEL</em></button><button id="travelEarthCity" type="button"><strong>EARTH · CITY DISTRICT</strong><span>Street life · traffic · residents</span><em>TRAVEL</em></button><button id="travelMars" type="button"><strong>MARS · RED DUNES</strong><span>Rocky desert · mining outposts · enemy waves</span><em>DEPLOY</em></button><button id="travelNeptune" type="button"><strong>NEPTUNE · FROZEN FRONTIER</strong><span>Ice fields · frozen towers · crystals</span><em>DEPLOY</em></button><button id="travelWarehouse" type="button"><strong>ABANDONED WAREHOUSE</strong><span>Industrial halls · cargo stacks · close combat</span><em>DEPLOY</em></button><button id="travelHomeBaseBoss" type="button"><strong>BOSS 1 ROOM</strong><span>Home-base arena · one-minute wall breach countdown</span><em>DEPLOY</em></button><button id="worldSelectorClose" type="button">CLOSE</button></div></div>
-  <div id="toast"></div>
-  <div id="startScreen" aria-label="Start game screen">
-    <div class="comment-topbar"><span>HOTEL FEED</span><span>GAMER CHAT / LIVE</span><span class="live">LIVE</span><span>TOP CLIPS · HOT TAKES · CHAOS</span></div><div class="comment-wall" aria-hidden="true"><div class="comment-card" style="--tilt:-1.1deg"><div class="comment-user"><span>@NO_SCOPE_NICK</span><span>NOW</span></div><div class="comment-copy">BRO SHOT THE WALL AND THE WALL TOOK COVER</div><div class="comment-reactions">😂 2.4K  ·  Reply</div></div><div class="comment-card" style="--tilt:0deg"><div class="comment-user"><span>@LagWizard</span><span>2m</span></div><div class="comment-copy">MY PING HAS ITS OWN ZIP CODE</div><div class="comment-reactions">💀 1.8K  ·  Reply</div></div><div class="comment-card" style="--tilt:1.1deg"><div class="comment-user"><span>@CAMPING_CHAIR</span><span>NOW</span></div><div class="comment-copy">I'M NOT CAMPING. I'M DECORATING THIS CORNER.</div><div class="comment-reactions">🤣 934  ·  Reply</div></div><div class="comment-card" style="--tilt:-1.1deg"><div class="comment-user"><span>@RESPAWN_TAX</span><span>2m</span></div><div class="comment-copy">BRO RESPAWNED WITH A LOADING SCREEN</div><div class="comment-reactions">🔥 1.2K  ·  Reply</div></div><div class="comment-card" style="--tilt:0deg"><div class="comment-user"><span>@AIMLESS_PRO</span><span>NOW</span></div><div class="comment-copy">MY CROSSHAIR IS JUST HERE FOR EMOTIONAL SUPPORT</div><div class="comment-reactions">😂 3.1K  ·  Reply</div></div><div class="comment-card" style="--tilt:1.1deg"><div class="comment-user"><span>@PATCH_NOTES</span><span>2m</span></div><div class="comment-copy">PATCH NOTES: PLAYER STILL CAN'T FIND THE DOOR</div><div class="comment-reactions">💀 876  ·  Reply</div></div><div class="comment-card" style="--tilt:-1.1deg"><div class="comment-user"><span>@ONE_HP_HERO</span><span>NOW</span></div><div class="comment-copy">ONE HP LEFT. 100% CONFIDENCE. 0% PLAN.</div><div class="comment-reactions">🤣 1.6K  ·  Reply</div></div><div class="comment-card" style="--tilt:0deg"><div class="comment-user"><span>@KEYBOARD_GOBLIN</span><span>2m</span></div><div class="comment-copy">WHO UNPLUGGED MY SKILL ISSUE</div><div class="comment-reactions">😂 740  ·  Reply</div></div><div class="comment-card" style="--tilt:1.1deg"><div class="comment-user"><span>@LOOT_GOBLIN</span><span>NOW</span></div><div class="comment-copy">I CAME FOR ONE ITEM. LEFT WITH THE WHOLE ROOM.</div><div class="comment-reactions">🔥 1.1K  ·  Reply</div></div><div class="comment-card" style="--tilt:-1.1deg"><div class="comment-user"><span>@BOSS_MUSIC</span><span>2m</span></div><div class="comment-copy">THE BOSS HEARD ME TALKING AND GOT LOUDER</div><div class="comment-reactions">💀 2.0K  ·  Reply</div></div><div class="comment-card" style="--tilt:0deg"><div class="comment-user"><span>@FMONEYE_DROP</span><span>NOW</span></div><div class="comment-copy">MY FPS IS PLAYING HIDE AND SEEK</div><div class="comment-reactions">🤣 689  ·  Reply</div></div><div class="comment-card" style="--tilt:1.1deg"><div class="comment-user"><span>@TACTICAL_TOAST</span><span>2m</span></div><div class="comment-copy">THAT WASN'T A MISCLICK. IT WAS ADVANCED STRATEGY.</div><div class="comment-reactions">😂 1.4K  ·  Reply</div></div></div><div class="start-center"><div class="startTitle">START GAME</div><button id="startGameButton" type="button">START GAME</button></div>
-  </div>
+<canvas id="game" aria-label="Hotel Last Floor game canvas"></canvas>
+<div id="hud">
+<div class="top"><div class="brand"><strong>HOTEL: LAST FLOOR</strong><small>LUXURY • SURVIVAL • SOCIAL</small></div><div class="pill" id="money">$250</div></div>
+<div class="hint" id="hint">Explore the grand lobby • Walk with the controls</div>
+<div class="status" id="checks">COLLISION CHECKS: RUNNING</div>
+<div class="bottom"><div class="dpad"><button class="ctl up" data-dir="up">▲</button><button class="ctl left" data-dir="left">◀</button><button class="ctl down" data-dir="down">▼</button><button class="ctl right" data-dir="right">▶</button></div><div class="actions"><button class="action" id="interact">INTERACT</button><button class="action primary" id="shopBtn">HOTEL BOUTIQUE</button></div></div>
+<div class="panel" id="menu"><h2>HOTEL CHECK-IN</h2><p>Choose a game experience. This mobile browser build is a local playtest; multiplayer and account cloud saves will be added later.</p><div class="choices"><button data-mode="top">TOP FLOOR <span>Survival arena • 30 players enter, one winner</span></button><button data-mode="doom">DOOM HALLWAY <span>Trap course • 20 race, 3 win</span></button><button data-mode="home">JUST WANNA GO HOME <span>Solo mini quest • Find the exit</span></button><button data-mode="lobby">RETURN TO LOBBY <span>Back to the hotel hub</span></button></div></div>
+<div class="panel" id="shop"><h2>HOTEL BOUTIQUE</h2><p>Spend your playtest money on luxury upgrades.</p><div class="choices" id="shopItems"></div><button class="action" id="shopClose">CLOSE</button></div>
+<div class="toast" id="toast"></div><div class="foot">MOBILE PLAYTEST • WALLS HAVE SOLID COLLISION • PROTOTYPE VERSION</div>
 </div>
 <script>
-window.addEventListener('error',function(e){
-  var title=document.querySelector('#startScreen .startTitle');
-  if(title)title.textContent='GAME SCRIPT ERROR';
-  var panel=document.getElementById('moduleErrorDetail');
-  if(!panel){panel=document.createElement('pre');panel.id='moduleErrorDetail';panel.style.cssText='position:absolute;z-index:100;left:4vw;right:4vw;bottom:4vh;max-height:32vh;overflow:auto;padding:12px;background:#260b10;color:#ffe4e4;border:1px solid #ff7777;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.4 monospace';document.getElementById('startScreen')?.appendChild(panel)}
-  panel.textContent='SCRIPT LOAD ERROR\\n'+(e.message||e.type||'Unknown script error')+'\\n'+(e.filename||'')+':'+(e.lineno||'');
-});
-window.addEventListener('unhandledrejection',function(e){
-  var panel=document.getElementById('moduleErrorDetail');
-  if(!panel){panel=document.createElement('pre');panel.id='moduleErrorDetail';panel.style.cssText='position:absolute;z-index:100;left:4vw;right:4vw;bottom:4vh;max-height:32vh;overflow:auto;padding:12px;background:#260b10;color:#ffe4e4;border:1px solid #ff7777;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.4 monospace';document.getElementById('startScreen')?.appendChild(panel)}
-  panel.textContent='SCRIPT PROMISE ERROR\\n'+String(e.reason?.stack||e.reason||'Unknown promise error');
-});
+(()=>{'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),hint=document.getElementById('hint'),moneyEl=document.getElementById('money'),checks=document.getElementById('checks'),menu=document.getElementById('menu'),shop=document.getElementById('shop'),toastEl=document.getElementById('toast');
+let W=0,H=0,scale=1,money=250,mode='lobby',toastTimer=0,roundTime=0,won=false;
+const player={x:0,y:0,r:12,speed:190,face:'down'};
+const keys={up:false,down:false,left:false,right:false};
+let world={w:1000,h:700,walls:[],decor:[],portals:[]};
+const shopItems=[['Velvet Sofa',80,'A plush apartment centerpiece.'],['Gold Floor Lamp',55,'Warm luxury lighting.'],['Crystal Coffee Table',70,'A shiny lobby-inspired piece.'],['Loft Upgrade',150,'Future loft expansion unlock.']];
+function resize(){W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*devicePixelRatio);canvas.height=Math.floor(H*devicePixelRatio);ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);scale=Math.min(W/1000,H/700);buildWorld()}
+function buildWorld(){
+ world={w:1000,h:700,walls:[],decor:[],portals:[]};
+ const wall=(x,y,w,h)=>world.walls.push({x,y,w,h});
+ if(mode==='lobby'){
+ wall(0,0,1000,28);wall(0,672,1000,28);wall(0,0,28,700);wall(972,0,28,700);
+ // interior partitions and pillars — all solid
+ wall(180,110,20,170);wall(180,280,220,20);wall(800,110,20,190);wall(600,280,220,20);
+ for(const x of [130,300,500,700,870])for(const y of [100,580])wall(x,y,26,26);
+ world.portals=[{x:270,y:480,w:120,h:60,name:'TOP FLOOR',type:'top',c:'#c8a05b'},{x:440,y:480,w:120,h:60,name:'DOOM HALL',type:'doom',c:'#db5360'},{x:610,y:480,w:120,h:60,name:'GO HOME',type:'home',c:'#55b9ad'}];
+ player.x=500;player.y=370;hint.textContent='Explore the grand lobby • Portals are at the bottom of the hall';
+ }else{
+ wall(0,0,1000,28);wall(0,672,1000,28);wall(0,0,28,700);wall(972,0,28,700);
+ if(mode==='doom'){for(let x=160;x<850;x+=170){wall(x,170,28,150);wall(x+65,390,28,160)}hint.textContent='DOOM HALLWAY • dodge the barriers and reach the glowing finish';}
+ if(mode==='top'){for(let x=200;x<800;x+=150)wall(x,160,26,360);hint.textContent='TOP FLOOR • weave through the columns and reach the gold exit';}
+ if(mode==='home'){wall(170,160,26,400);wall(170,160,500,26);wall(650,160,26,240);wall(350,430,326,26);hint.textContent='JUST WANNA GO HOME • find your way around the room to the exit';}
+ world.portals=[{x:850,y:300,w:75,h:100,name:'EXIT',type:'exit',c:'#e5c36d'}];player.x=80;player.y=350;
+ }
+}
+function rectHit(x,y,r,b){return x+r>b.x&&x-r<b.x+b.w&&y+r>b.y&&y-r<b.y+b.h}
+function blocked(x,y){return world.walls.some(b=>rectHit(x,y,player.r,b))}
+// Regression check: verify boundary and an interior wall block movement
+function runCollisionTests(){const oldX=player.x,oldY=player.y;player.x=14;player.y=350;const boundary=blocked(player.x,player.y);const solid=world.walls.find(b=>b.w>8&&b.h>8&&b.x>28&&b.y>28&&b.x+b.w<972&&b.y+b.h<672);let interior=false;if(solid){player.x=solid.x+solid.w/2;player.y=solid.y+solid.h/2;interior=blocked(player.x,player.y)}player.x=oldX;player.y=oldY;const pass=boundary&&interior;checks.textContent=pass?'COLLISION TESTS: PASS':'COLLISION TESTS: FAIL';checks.className='status'+(pass?'':' bad');return pass}
+function move(dx,dy){if(Math.abs(dx)>Math.abs(dy))player.face=dx<0?'left':'right';else if(dy!==0)player.face=dy<0?'up':'down';let nx=player.x+dx;if(!blocked(nx,player.y))player.x=nx;let ny=player.y+dy;if(!blocked(player.x,ny))player.y=ny;player.x=Math.max(player.r+28,Math.min(world.w-player.r-28,player.x));player.y=Math.max(player.r+28,Math.min(world.h-player.r-28,player.y))}
+function showToast(t){toastEl.textContent=t;toastEl.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.style.display='none',2400)}
+function nearby(){return world.portals.find(p=>player.x>p.x-45&&player.x<p.x+p.w+45&&player.y>p.y-45&&player.y<p.y+p.h+45)}
+function draw(){
+ ctx.clearRect(0,0,W,H);ctx.save();ctx.translate((W-world.w*scale)/2,(H-world.h*scale)/2);ctx.scale(scale,scale);
+ const grad=ctx.createLinearGradient(0,0,0,700);grad.addColorStop(0,'#263b48');grad.addColorStop(1,'#14232d');ctx.fillStyle=grad;ctx.fillRect(0,0,1000,700);
+ // gold floor inlay, tile grid
+ ctx.strokeStyle='#c7a15b25';ctx.lineWidth=1;for(let x=40;x<1000;x+=80){ctx.beginPath();ctx.moveTo(x,30);ctx.lineTo(x,670);ctx.stroke()}for(let y=40;y<700;y+=80){ctx.beginPath();ctx.moveTo(30,y);ctx.lineTo(970,y);ctx.stroke()}
+ if(mode==='lobby'){ctx.fillStyle='#e7d8b8';ctx.fillRect(28,28,944,644);ctx.fillStyle='#203945';ctx.fillRect(28,28,944,72);ctx.fillStyle='#d8b36a';ctx.font='bold 30px Georgia';ctx.textAlign='center';ctx.fillText('THE GRAND ROYAL HOTEL',500,74);ctx.fillStyle='#d8b36a';ctx.fillRect(390,115,220,20);ctx.fillStyle='#2c3d47';ctx.fillRect(390,135,220,170);ctx.fillStyle='#d8b36a';ctx.font='bold 20px system-ui';ctx.fillText('HOTEL BOUTIQUE',500,210);ctx.fillStyle='#f3e8d2';ctx.font='14px system-ui';ctx.fillText('SHOP • STYLE • LOFT',500,240);
+ for(const p of world.portals){ctx.shadowColor=p.c;ctx.shadowBlur=16;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.w,p.h);ctx.shadowBlur=0;ctx.fillStyle='#15232c';ctx.font='bold 13px system-ui';ctx.fillText(p.name,p.x+p.w/2,p.y+p.h/2+5)}
+ }else{ctx.fillStyle='#1a2b37';ctx.fillRect(28,28,944,644);world.portals.forEach(p=>{ctx.shadowColor=p.c;ctx.shadowBlur=24;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.w,p.h);ctx.shadowBlur=0;ctx.fillStyle='#10202a';ctx.font='bold 17px system-ui';ctx.fillText(p.name,p.x+p.w/2,p.y+p.h/2+6)});}
+ // Walls have visible depth and are the same rectangles used by collision
+ world.walls.forEach(b=>{ctx.fillStyle='#101922';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle='#d8b36a';ctx.fillRect(b.x,b.y,b.w,4);ctx.strokeStyle='#526773';ctx.strokeRect(b.x,b.y,b.w,b.h)});
+ // Roblox-inspired block avatar: shaded cuboid parts, face, outfit and soft ground shadow.
+ ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(player.x,player.y+17,20,9,0,0,Math.PI*2);ctx.fill();
+ ctx.save();ctx.translate(player.x,player.y);ctx.rotate(({down:0,up:Math.PI,left:-Math.PI/2,right:Math.PI/2})[player.face]||0);
+ const cube=(x,y,w,h,depth,front,side,top)=>{
+   ctx.fillStyle=front;ctx.fillRect(x,y,w,h);
+   ctx.fillStyle=side;ctx.beginPath();ctx.moveTo(x+w,y);ctx.lineTo(x+w+depth,y-depth*.55);ctx.lineTo(x+w+depth,y+h-depth*.55);ctx.lineTo(x+w,y+h);ctx.closePath();ctx.fill();
+   ctx.fillStyle=top;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+depth,y-depth*.55);ctx.lineTo(x+w+depth,y-depth*.55);ctx.lineTo(x+w,y);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='#07111b88';ctx.lineWidth=1;ctx.strokeRect(x,y,w,h);
+ };
+ // legs and sneakers
+ cube(-10,8,8,16,4,'#26364d','#172438','#405575');
+ cube(2,8,8,16,4,'#26364d','#172438','#405575');
+ cube(-11,21,10,5,3,'#e9f2ff','#9db5cc','#ffffff');
+ cube(1,21,10,5,3,'#e9f2ff','#9db5cc','#ffffff');
+ // arms behind the torso
+ cube(-18,-10,7,20,3,'#36a9e8','#1775b6','#75d0ff');
+ cube(11,-10,7,20,3,'#36a9e8','#1775b6','#75d0ff');
+ // torso / jacket with bright BLUUNBI blue trim
+ cube(-11,-12,22,23,5,'#167fc0','#0c4f83','#39b5f5');
+ ctx.fillStyle='#a9e7ff';ctx.fillRect(-2,-10,4,18);
+ ctx.fillStyle='#e7f5ff';ctx.fillRect(-1,-5,2,2);ctx.fillRect(-1,1,2,2);
+ // neck and square head
+ cube(-4,-18,8,7,2,'#d99a70','#a96b4e','#f2bd91');
+ cube(-9,-34,18,16,4,'#e7ad82','#b87558','#ffd0a7');
+ // hair cap and side fringe
+ cube(-10,-36,19,6,4,'#17283d','#0a1422','#304b6a');
+ ctx.fillStyle='#17283d';ctx.fillRect(-10,-31,5,7);ctx.fillRect(5,-31,5,5);
+ // face details on the front of the square head
+ ctx.fillStyle='#17283d';ctx.fillRect(-5,-27,2.5,2.5);ctx.fillRect(3,-27,2.5,2.5);
+ ctx.fillStyle='#fff';ctx.fillRect(-4.5,-27,1,1);ctx.fillRect(3.5,-27,1,1);
+ ctx.fillStyle='#9c594c';ctx.fillRect(-2,-21,4,1.5);
+ ctx.restore();
+ // player nameplate
+ ctx.save();ctx.font='bold 10px system-ui';ctx.textAlign='center';const tag='YOU';const tw=ctx.measureText(tag).width+14;
+ ctx.fillStyle='#071522dd';ctx.strokeStyle='#62baff';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(player.x-tw/2,player.y-57,tw,17,7);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#dff4ff';ctx.fillText(tag,player.x,player.y-45);ctx.restore();
+ ctx.restore();
+}
+let last=performance.now();function loop(now){const dt=Math.min((now-last)/1000,.04);last=now;if(!menu.style.display||menu.style.display==='none'){let dx=(keys.right?1:0)-(keys.left?1:0),dy=(keys.down?1:0)-(keys.up?1:0);if(dx||dy){const len=Math.hypot(dx,dy);move(dx/len*player.speed*dt,dy/len*player.speed*dt)}}draw();requestAnimationFrame(loop)}
+function openMenu(){menu.style.display='block';shop.style.display='none'}function closePanels(){menu.style.display='none';shop.style.display='none'}
+document.querySelectorAll('[data-dir]').forEach(b=>{const d=b.dataset.dir;const start=e=>{e.preventDefault();keys[d]=true};const stop=e=>{e.preventDefault();keys[d]=false};b.addEventListener('pointerdown',start);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,stop))});
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='w'||k==='arrowup')keys.up=true;if(k==='s'||k==='arrowdown')keys.down=true;if(k==='a'||k==='arrowleft')keys.left=true;if(k==='d'||k==='arrowright')keys.right=true;if(k==='e')interact()});window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='w'||k==='arrowup')keys.up=false;if(k==='s'||k==='arrowdown')keys.down=false;if(k==='a'||k==='arrowleft')keys.left=false;if(k==='d'||k==='arrowright')keys.right=false});
+function interact(){const p=nearby();if(!p){showToast('Walk closer to a portal or the Hotel Boutique.');return}if(p.type==='exit'){if(mode==='home'){money+=100;moneyEl.textContent='$'+money;showToast('Quest complete! +$100');mode='lobby';buildWorld();runCollisionTests()}else{mode='lobby';buildWorld();runCollisionTests();showToast('Back in the hotel lobby!')}return}mode=p.type;buildWorld();runCollisionTests();showToast('Entered '+p.name+' playtest!')}
+document.getElementById('interact').addEventListener('click',interact);document.getElementById('shopBtn').addEventListener('click',()=>{shop.style.display='block';menu.style.display='none'});document.getElementById('shopClose').addEventListener('click',()=>shop.style.display='none');
+shopItems.forEach(([name,cost,desc])=>{const b=document.createElement('button');b.innerHTML=name+' — $'+cost+'<span>'+desc+'</span>';b.addEventListener('click',()=>{if(money<cost){showToast('Not enough money yet.');return}money-=cost;moneyEl.textContent='$'+money;showToast('Purchased '+name+'! Loft customization is coming soon.');});document.getElementById('shopItems').appendChild(b)});
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.mode;closePanels();if(m==='lobby'){mode='lobby';buildWorld()}else{mode=m;buildWorld()}runCollisionTests();showToast(m==='lobby'?'Checked in to the lobby.':'Loaded '+m.toUpperCase()+' challenge!')}));
+canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0){const x=(e.clientX-(W-world.w*scale)/2)/scale,y=(e.clientY-(H-world.h*scale)/2)/scale;player.x=x;player.y=y;if(blocked(x,y)){player.x=500;player.y=370;showToast('That spot is blocked by a wall.')}}});
+resize();runCollisionTests();shop.style.display='none';menu.style.display='none';requestAnimationFrame(loop);window.addEventListener('resize',resize);
+})();
 </script>
-<script type="module" src="game.js?v=hotel-squadwatch-port-20261222-1"></script>
-</body>
-</html>
+
+<!-- HOTEL_3D_REAL_SCALE: third-person 3D hotel lobby with human-scale architecture -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=> {
+'use strict';
+const oldCanvas=document.getElementById('game');
+oldCanvas.style.display='none';
+const view=document.createElement('canvas');
+view.id='hotel3d';
+view.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;touch-action:none';
+document.body.insertBefore(view,document.getElementById('hud'));
+if(!window.THREE){const h=document.getElementById('hint');h.textContent='3D scene could not load. Check your internet connection and refresh.';return;}
+const THREE=window.THREE;
+const renderer=new THREE.WebGLRenderer({canvas:view,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aaebc);scene.fog=new THREE.Fog(0x9aaebc,38,95);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);
+const hemi=new THREE.HemisphereLight(0xe7f1ff,0x4c3827,2.0);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffe0ad,2.2);sun.position.set(-12,24,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
+function mat(color,rough=.65,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});}
+const marble=mat(0xddd5c5,.23,.08),wallMat=mat(0xe5dfd2,.88),darkWood=mat(0x39271e,.48),wood=mat(0x775139,.55),brass=mat(0xb58b45,.28,.78),glass=new THREE.MeshPhysicalMaterial({color:0x9ec7d4,roughness:.12,metalness:.12,transparent:true,opacity:.34}),blue=mat(0x167fc0,.5),blueDark=mat(0x0c4f83,.55),skin=mat(0xdca47e,.65),black=mat(0x172333,.7),white=mat(0xf1eee6,.6);
+const floor=new THREE.Mesh(new THREE.BoxGeometry(54,.5,42),marble);floor.position.set(0,-.25,0);floor.receiveShadow=true;scene.add(floor);
+function box(name,x,y,z,w,h,d,m,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.name=name;o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;scene.add(o);return o;}
+function cylinder(x,y,z,r1,r2,h,m,seg=20){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
+function light(x,y,z,color=0xffd49a,intensity=180,range=13){const l=new THREE.PointLight(color,intensity,range,2);l.position.set(x,y,z);l.castShadow=true;scene.add(l);return l;}
+// Architectural shell: 54m wide x 42m deep, 8m ceiling; doors are 2.4m high.
+box('back wall',0,4,-21,54,8,.65,wallMat);
+box('left wall',-27,4,0,.65,8,42,wallMat);
+box('right wall',27,4,0,.65,8,42,wallMat);
+box('front wing left',-19,4,21,.65,8,.65,wallMat);
+box('front wing right',19,4,21,.65,8,.65,wallMat);
+box('front header',0,7.7,21,38,.6,.65,wallMat);
+box('ceiling',0,8.15,0,54,.35,42,mat(0xf0eadf,.9),false);
+// marble floor inlays and brass borders
+for(let x=-24;x<=24;x+=6){box('floor inlay',x,.012,0,.035,.018,39,brass,false);}
+for(let z=-18;z<=18;z+=6){box('floor inlay',0,.013,z,51,.018,.035,brass,false);}
+box('grand carpet',0,.025,3,17,.04,21,mat(0x273b4b,.98),false);
+box('carpet border',0,.05,-7.5,17,.04,.12,brass,false);box('carpet border',0,.05,13.5,17,.04,.12,brass,false);
+// tall marble columns at true human scale
+for(const x of [-22,-14,14,22])for(const z of [-15,0,15]){
+ cylinder(x,4,z,.62,.72,8,marble,24);cylinder(x,.22,z,.88,.88,.44,brass);cylinder(x,7.78,z,.9,.9,.44,brass);
+}
+// rear reception desk (1.15m tall), timber panels and stone counter
+box('reception base',0,.62,-15,11.5,1.24,1.8,darkWood);
+box('reception stone counter',0,1.3,-15,12,.16,2,marble);
+box('reception brass trim',0,.22,-14.06,11.6,.08,.05,brass);
+box('reception back wall feature',0,3.5,-20.55,15,4.5,.18,darkWood);
+box('hotel sign plaque',0,4.3,-20.35,10,1.1,.12,brass);
+box('hotel sign face',0,4.3,-20.26,9.7,.86,.06,darkWood);
+// sign text canvas texture
+const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanvas.height=256;const sc=signCanvas.getContext('2d');sc.fillStyle='#34251d';sc.fillRect(0,0,1024,256);sc.strokeStyle='#c49b55';sc.lineWidth=8;sc.strokeRect(15,15,994,226);sc.fillStyle='#f0d49a';sc.font='bold 72px Georgia';sc.textAlign='center';sc.fillText('THE GRAND ROYAL',512,112);sc.font='36px Georgia';sc.fillText('HOTEL  •  EST. 1928',512,174);const signTex=new THREE.CanvasTexture(signCanvas);signTex.colorSpace=THREE.SRGBColorSpace;const signMesh=new THREE.Mesh(new THREE.PlaneGeometry(9.4,.72),new THREE.MeshBasicMaterial({map:signTex}));signMesh.position.set(0,4.3,-20.21);scene.add(signMesh);
+// tall windows with mullions along both sides
+for(const side of [-1,1]){for(const z of [-15,-5,5,15]){box('window glass',side*26.55,3.8,z,.06,5.4,5.3,glass,false);box('window mullion',side*26.48,3.8,z-2.65,.12,5.8,.12,brass);box('window mullion',side*26.48,3.8,z+2.65,.12,5.8,.12,brass);box('window crossbar',side*26.48,3.8,z,.12,.12,5.3,brass);}}
+ // front glass entry doors, each about 1.2m wide and 2.4m tall
+for(const x of [-2.5,0,2.5]){box('entry glass panel',x,1.3,20.62,1.12,2.6,.1,glass,false);box('entry brass stile',x+.53,1.3,20.52,.045,2.65,.06,brass,false);}
+box('entry canopy',0,2.8,20.1,9,.2,2.4,darkWood);box('entry canopy gold edge',0,2.68,19.08,9,.08,.08,brass);
+// seating clusters: chair seats ~0.48m, backs ~1m; coffee tables ~0.45m
+function sofa(x,z,rot=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);const parts=[[0,.42,0,3,.5,1.05],[0,.95,-.42,3,1.1,.22],[-1.38,.68,0,.24,.65,1.05],[1.38,.68,0,.24,.65,1.05]];for(const p of parts){const o=new THREE.Mesh(new THREE.BoxGeometry(p[3],p[4],p[5]),mat(0x315164,.9));o.position.set(p[0],p[1],p[2]);o.castShadow=true;g.add(o);}return g;}
+sofa(-12,-4,Math.PI/2);sofa(12,-4,-Math.PI/2);sofa(-12,11,Math.PI/2);sofa(12,11,-Math.PI/2);
+for(const [x,z] of [[-12,-4], [12,-4],[-12,11],[12,11]]){cylinder(x,.48,z,1.1,1.1,.14,brass,32);cylinder(x,.58,z,.95,.95,.12,marble,32);}
+ // chandelier rings and warm lamps
+for(const [x,z] of [[-10,-9],[10,-9],[0,7]]){cylinder(x,7.25,z,1.8,1.8,.12,brass,32);for(let i=0;i<8;i++){const a=i*Math.PI/4;const px=x+Math.cos(a)*1.45,pz=z+Math.sin(a)*1.45;cylinder(px,6.85,pz,.09,.09,.6,brass,12);const orb=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),mat(0xffe3a8,.2));orb.position.set(px,6.5,pz);scene.add(orb);}light(x,6.2,z,0xffd39b,250,18);}
+ // plants in brass planters
+for(const [x,z] of [[-23,-19],[23,-19],[-23,19],[23,19],[-7,-19],[7,-19]]){cylinder(x,.45,z,.7,.58,.9,brass);for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const leaf=new THREE.Mesh(new THREE.ConeGeometry(.23,2.4,7),mat(0x315b42,.9));leaf.position.set(x+Math.cos(a)*.35,1.9,z+Math.sin(a)*.35);leaf.rotation.z=Math.cos(a)*-.25;leaf.castShadow=true;scene.add(leaf);}cylinder(x,1.05,z,.16,.16,.35,mat(0x674b32));}
+// Elevator banks, check-in kiosk, and private loft entrance establish the hotel hub.
+function elevator(x){
+  box('elevator surround',x,2.05,-20.42,3.8,4.1,.38,darkWood);
+  box('elevator brass frame',x,2.05,-20.18,2.75,3.5,.12,brass);
+  box('elevator left door',x-.64,1.72,-20.08,1.24,3.05,.13,mat(0x59636a,.3,.72));
+  box('elevator right door',x+.64,1.72,-20.08,1.24,3.05,.13,mat(0x59636a,.3,.72));
+  box('elevator call panel',x+2.05,1.35,-19.95,.34,.85,.12,brass);
+  light(x,3.7,-19.2,0xffd49a,42,5);
+}
+elevator(-19); elevator(19);
+box('cash exchange kiosk base',22,.75,5,2.2,1.5,1.5,darkWood);
+box('cash exchange kiosk top',22,1.55,5,2.35,.16,1.62,brass);
+box('cash exchange screen',22,2.05,4.25,1.25,.72,.12,blueDark);
+box('loft entrance frame',22,1.9,14,3.1,3.8,.35,darkWood);
+box('loft entrance door',22,1.65,13.78,2.35,3.25,.16,wood);
+box('loft entrance plaque',22,3.45,13.66,1.55,.42,.08,brass);
+// Human-scale collision blockers. The visual meshes and these bounds share positions.
+const solidBounds=[
+  {x:-27,z:0,w:.7,d:42},{x:27,z:0,w:.7,d:42},{x:0,z:-21,w:54,d:.7},
+  {x:-19,z:21,w:.7,d:.7},{x:19,z:21,w:.7,d:.7},
+  {x:0,z:-15,w:12,d:2.2},
+  ...[-22,-14,14,22].flatMap(x=>[-15,0,15].map(z=>({x,z,w:1.5,d:1.5}))),
+  {x:-12,z:-4,w:3.4,d:1.6},{x:12,z:-4,w:3.4,d:1.6},
+  {x:-12,z:11,w:3.4,d:1.6},{x:12,z:11,w:3.4,d:1.6},
+  ...[[-23,-19],[23,-19],[-23,19],[23,19],[-7,-19],[7,-19]].map(([x,z])=>({x,z,w:1.35,d:1.35})),
+  {x:22,z:5,w:2.8,d:2.1},{x:22,z:14,w:3.5,d:.6}
+];
+function circleHitsBox(x,z,r,b){
+  const qx=Math.max(b.x-b.w/2,Math.min(x,b.x+b.w/2));
+  const qz=Math.max(b.z-b.d/2,Math.min(z,b.z+b.d/2));
+  return (x-qx)*(x-qx)+(z-qz)*(z-qz)<r*r;
+}
+function isBlocked(x,z){return x<-25.7||x>25.7||z<-19.7||z>19.7||solidBounds.some(b=>circleHitsBox(x,z,.38,b));}
+function nearHotelFeature(){
+  const p=modePortals.find(p=>Math.hypot(playerState.x-p.x,playerState.z-p.z)<3.4);
+  if(p)return p;
+  if(Math.hypot(playerState.x+19,playerState.z+18.5)<3.2||Math.hypot(playerState.x-19,playerState.z+18.5)<3.2)return {type:'elevator'};
+  if(Math.hypot(playerState.x-22,playerState.z-5)<3.2)return {type:'cash'};
+  if(Math.hypot(playerState.x-22,playerState.z-14)<3.2)return {type:'loft'};
+  return null;
+}
+function hotelInteract(){
+  const target=nearHotelFeature();
+  const toast=document.getElementById('toast');
+  if(!target){toast.textContent='Walk closer to an elevator, game portal, cash kiosk, or loft entrance.';toast.style.display='block';setTimeout(()=>toast.style.display='none',2200);return;}
+  if(target.type==='elevator'||target.type==='portal'){
+    document.getElementById('menu').style.display='block';
+    document.getElementById('shop').style.display='none';
+    return;
+  }
+  const message=target.type==='cash'?'Cash exchange: your playtest wallet is shown at the top. Shop purchases use this money.':'Private loft entrance: apartment ownership, guest invites, and furniture placement are planned for the next build.';
+  toast.textContent=message;toast.style.display='block';setTimeout(()=>toast.style.display='none',2600);
+}
+const modePortals=[{x:-15,z:-7,type:'top'},{x:0,z:-7,type:'doom'},{x:15,z:-7,type:'home'}];
+document.getElementById('interact').addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();hotelInteract();},true);
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'){e.preventDefault();e.stopImmediatePropagation();hotelInteract();}},true);
+
+// Lobby mode portals become large human-height archways at the far sides
+const portalMat=[mat(0x24618a,.45,.2),mat(0x8d343c,.45,.1),mat(0x327b69,.45,.1)];
+for(let i=0;i<3;i++){const x=[-15,0,15][i];box('mode portal side',x-2.1,2,-7, .35,4, .45,brass);box('mode portal side',x+2.1,2,-7,.35,4,.45,brass);box('mode portal top',x,4,-7,4.5,.35,.45,brass);box('mode portal glow',x,1.75,-6.72,3.5,3.4,.08,portalMat[i],false);}
+// player avatar: 1.75m tall blocky human, with 0.3m shoes and realistic proportions
+const avatar=new THREE.Group();scene.add(avatar);
+function part(parent,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
+part(avatar,.46,.72,.28,blue,0,1.05,0);part(avatar,.14,.18,.16,skin,0,1.49,0);part(avatar,.42,.43,.4,skin,0,1.79,0);part(avatar,.44,.12,.42,black,0,2.06,0);
+part(avatar,.18,.68,.2,blueDark,-.34,1.06,0);part(avatar,.18,.68,.2,blueDark,.34,1.06,0);
+part(avatar,.19,.72,.2,black,-.14,.36,0);part(avatar,.19,.72,.2,black,.14,.36,0);
+part(avatar,.24,.14,.34,white,-.14,.07,.045);part(avatar,.24,.14,.34,white,.14,.07,.045);
+part(avatar,.17,.62,.18,blue,-.34,1.08,0);part(avatar,.17,.62,.18,blue,.34,1.08,0);
+part(avatar,.08,.1,.035,black,-.105,1.82,.205);part(avatar,.08,.1,.035,black,.105,1.82,.205);
+const playerState={x:0,z:12,yaw:0,speed:5.2};avatar.position.set(0,0,12);
+const colliders=[[-27,0, .6,42],[27,0,.6,42],[0,-21,54,.6],[-19,21,.6,.6],[19,21,.6,.6]];
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+const ray=new THREE.Raycaster();
+function movePlayer(dt){let dx=(window.hotelKeys?.right?1:0)-(window.hotelKeys?.left?1:0),dz=(window.hotelKeys?.down?1:0)-(window.hotelKeys?.up?1:0);if(!dx&&!dz)return;const n=Math.hypot(dx,dz);dx/=n;dz/=n;const nx=playerState.x+dx*playerState.speed*dt,nz=playerState.z+dz*playerState.speed*dt;
+if(!isBlocked(nx,playerState.z))playerState.x=nx;if(!isBlocked(playerState.x,nz))playerState.z=nz;playerState.yaw=Math.atan2(dx,dz);avatar.rotation.y=playerState.yaw;avatar.position.set(playerState.x,0,playerState.z);}
+window.hotelKeys={up:false,down:false,left:false,right:false};
+const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};
+addEventListener('keydown',e=>{const k=map[e.key]||map[e.key.toLowerCase()];if(k)window.hotelKeys[k]=true;});
+addEventListener('keyup',e=>{const k=map[e.key]||map[e.key.toLowerCase()];if(k)window.hotelKeys[k]=false;});
+document.querySelectorAll('[data-dir]').forEach(b=>{const d=b.dataset.dir;const start=e=>{e.preventDefault();window.hotelKeys[d]=true;};const stop=e=>{e.preventDefault();window.hotelKeys[d]=false;};b.addEventListener('pointerdown',start);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,stop));});
+const hint=document.getElementById('hint');hint.textContent='3D HOTEL LOBBY • Move with the arrows or WASD • Human-scale architecture';
+let last=performance.now();
+function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;movePlayer(dt);const target=new THREE.Vector3(playerState.x,1.25,playerState.z);const behind=new THREE.Vector3(Math.sin(playerState.yaw)*5,3.1,Math.cos(playerState.yaw)*5);const desired=target.clone().add(behind);camera.position.lerp(desired,.12);camera.lookAt(target.clone().add(new THREE.Vector3(0,.65,0)));renderer.render(scene,camera);requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>
