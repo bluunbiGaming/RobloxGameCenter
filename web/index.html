@@ -344,7 +344,7 @@ const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);
 const hemi=new THREE.HemisphereLight(0xe7f1ff,0x4c3827,2.0);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffe0ad,2.2);sun.position.set(-12,24,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
 function mat(color,rough=.65,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});}
-const marble=mat(0xddd5c5,.23,.08),wallMat=mat(0xe5dfd2,.88),darkWood=mat(0x39271e,.48),wood=mat(0x775139,.55),brass=mat(0xb58b45,.28,.78),glass=new THREE.MeshPhysicalMaterial({color:0x9ec7d4,roughness:.12,metalness:.12,transparent:true,opacity:.34}),blue=mat(0x167fc0,.5),blueDark=mat(0x0c4f83,.55),skin=mat(0xdca47e,.65),black=mat(0x172333,.7),white=mat(0xf1eee6,.6);
+const marble=mat(0xddd5c5,.23,.08),wallMat=mat(0xe5dfd2,.88),darkWood=mat(0x39271e,.48),wood=mat(0x775139,.55),brass=mat(0xb58b45,.28,.78),glass=new THREE.MeshPhysicalMaterial({color:0x9ec7d4,roughness:.12,metalness:.12,transparent:true,opacity:.34}),blue=mat(0x167fc0,.5),blueDark=mat(0x0c4f83,.55),playerRed=mat(0xc8202f,.48),skin=mat(0xdca47e,.65),black=mat(0x172333,.7),white=mat(0xf1eee6,.6);
 const floor=new THREE.Mesh(new THREE.BoxGeometry(270,.5,210),marble);floor.position.set(0,-.25,0);floor.receiveShadow=true;scene.add(floor);
 function box(name,x,y,z,w,h,d,m,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.name=name;o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;scene.add(o);return o;}
 function cylinder(x,y,z,r1,r2,h,m,seg=20){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
@@ -356,7 +356,15 @@ box('right wall',135,8,0,.65,16,210,wallMat);
 box('front wing left',-19,8,105,.65,16,.65,wallMat);
 box('front wing right',19,8,105,.65,16,.65,wallMat);
 box('front header',0,15.7,105,38,.6,.65,wallMat);
-box('ceiling',0,16.15,0,270,.35,210,mat(0xf0eadf,.9),false);
+box('ceiling',0,16.15,0,270,.35,210,mat(0xf0eadf,.9),false);\n// Added walkable grand staircase and upper-floor balcony with brass safety rails.
+box('second floor balcony deck',48,5.2,-42,48,.45,24,marble);
+box('balcony front brass rail base',48,5.65,-30,48,.12,.22,brass);
+for(let x=24;x<=72;x+=3){box('balcony railing post',x,6.35,-30,.12,1.45,.12,brass,false);}
+box('balcony top handrail',48,7.1,-30,48,.16,.16,brass,false);
+for(let i=0;i<14;i++){const z=28-i*2.25;box('grand staircase step '+i,36,0.2+i*.34,z,10,.4,2.25,marble);box('stair brass nosing '+i,36,.42+i*.34,z-1.08,10,.07,.08,brass,false);}
+box('stair landing',36,5.05,-5,10,.35,8,marble);
+box('stair upper rail left',31,3.1,11, .16,6.2,38,brass,false);box('stair upper rail right',41,3.1,11,.16,6.2,38,brass,false);
+
 // marble floor inlays and brass borders
 for(let x=-132;x<=132;x+=15){box('floor inlay',x,.012,0,.035,.018,207,brass,false);}
 for(let z=-102;z<=102;z+=15){box('floor inlay',0,.013,z,267,.018,.035,brass,false);}
@@ -480,12 +488,12 @@ for(let i=0;i<3;i++){const x=[-15,0,15][i];box('mode portal side',x-2.1,2,-7, .3
 // player avatar: 1.75m tall blocky human, with 0.3m shoes and realistic proportions
 const avatar=new THREE.Group();avatar.rotation.y=Math.PI;scene.add(avatar); // Start facing into the hotel, away from the screen-camera.
 function part(parent,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
-part(avatar,.46,.72,.28,blue,0,1.05,0);part(avatar,.14,.18,.16,skin,0,1.49,0);part(avatar,.42,.43,.4,skin,0,1.79,0);part(avatar,.44,.12,.42,black,0,2.06,0);
+part(avatar,.46,.72,.28,playerRed,0,1.05,0);part(avatar,.14,.18,.16,skin,0,1.49,0);part(avatar,.42,.43,.4,skin,0,1.79,0);part(avatar,.44,.12,.42,black,0,2.06,0);
 const leftArm=new THREE.Group(),rightArm=new THREE.Group(),leftLeg=new THREE.Group(),rightLeg=new THREE.Group();
 leftArm.position.set(-.34,1.38,0);rightArm.position.set(.34,1.38,0);
 leftLeg.position.set(-.14,.72,0);rightLeg.position.set(.14,.72,0);
 avatar.add(leftArm,rightArm,leftLeg,rightLeg);
-part(leftArm,.17,.62,.18,blue,-.0,-.31,0);part(rightArm,.17,.62,.18,blue,0,-.31,0);
+part(leftArm,.17,.62,.18,playerRed,-.0,-.31,0);part(rightArm,.17,.62,.18,playerRed,0,-.31,0);
 part(leftLeg,.19,.72,.2,black,0,-.36,0);part(rightLeg,.19,.72,.2,black,0,-.36,0);
 part(leftLeg,.24,.14,.34,white,0,-.69,.045);part(rightLeg,.24,.14,.34,white,0,-.69,.045);
 part(avatar,.08,.1,.035,black,-.105,1.82,.205);part(avatar,.08,.1,.035,black,.105,1.82,.205);
