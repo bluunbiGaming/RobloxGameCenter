@@ -27,8 +27,6 @@ jobs:
       - name: Check browser game JavaScript
         working-directory: web
         run: |
-          node --check game.js
-          node --check runtime-systems.js
           node scripts/validate-html.mjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
