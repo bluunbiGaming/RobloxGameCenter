@@ -253,10 +253,13 @@ for(let i=0;i<3;i++){const x=[-15,0,15][i];box('mode portal side',x-2.1,2,-7, .3
 const avatar=new THREE.Group();scene.add(avatar);
 function part(parent,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
 part(avatar,.46,.72,.28,blue,0,1.05,0);part(avatar,.14,.18,.16,skin,0,1.49,0);part(avatar,.42,.43,.4,skin,0,1.79,0);part(avatar,.44,.12,.42,black,0,2.06,0);
-part(avatar,.18,.68,.2,blueDark,-.34,1.06,0);part(avatar,.18,.68,.2,blueDark,.34,1.06,0);
-part(avatar,.19,.72,.2,black,-.14,.36,0);part(avatar,.19,.72,.2,black,.14,.36,0);
-part(avatar,.24,.14,.34,white,-.14,.07,.045);part(avatar,.24,.14,.34,white,.14,.07,.045);
-part(avatar,.17,.62,.18,blue,-.34,1.08,0);part(avatar,.17,.62,.18,blue,.34,1.08,0);
+const leftArm=new THREE.Group(),rightArm=new THREE.Group(),leftLeg=new THREE.Group(),rightLeg=new THREE.Group();
+leftArm.position.set(-.34,1.38,0);rightArm.position.set(.34,1.38,0);
+leftLeg.position.set(-.14,.72,0);rightLeg.position.set(.14,.72,0);
+avatar.add(leftArm,rightArm,leftLeg,rightLeg);
+part(leftArm,.17,.62,.18,blue,-.0,-.31,0);part(rightArm,.17,.62,.18,blue,0,-.31,0);
+part(leftLeg,.19,.72,.2,black,0,-.36,0);part(rightLeg,.19,.72,.2,black,0,-.36,0);
+part(leftLeg,.24,.14,.34,white,0,-.69,.045);part(rightLeg,.24,.14,.34,white,0,-.69,.045);
 part(avatar,.08,.1,.035,black,-.105,1.82,.205);part(avatar,.08,.1,.035,black,.105,1.82,.205);
 const playerState={x:0,z:12,yaw:0,speed:5.2};
 avatar.position.set(0,0,12);
@@ -304,9 +307,16 @@ function movePlayer(dt){
    const delta=Math.atan2(Math.sin(desiredYaw-avatar.rotation.y),Math.cos(desiredYaw-avatar.rotation.y));
    avatar.rotation.y+=delta*Math.min(1,dt*13);
    walkPhase+=dt*10*(.5+inputAmount*.5);
-   avatar.position.y=.035+Math.abs(Math.sin(walkPhase))*.055*inputAmount;
+   const stride=Math.sin(walkPhase)*.48*inputAmount;
+   leftLeg.rotation.x=stride;rightLeg.rotation.x=-stride;
+   leftArm.rotation.x=-stride*.72;rightArm.rotation.x=stride*.72;
+   avatar.position.y=.035+Math.abs(Math.sin(walkPhase*2))*.055*inputAmount;
    avatar.rotation.z+=(Math.max(-.12,Math.min(.12,-inputX*.09))-avatar.rotation.z)*Math.min(1,dt*8);
  }else{
+   leftLeg.rotation.x+=(0-leftLeg.rotation.x)*Math.min(1,dt*10);
+   rightLeg.rotation.x+=(0-rightLeg.rotation.x)*Math.min(1,dt*10);
+   leftArm.rotation.x+=(0-leftArm.rotation.x)*Math.min(1,dt*10);
+   rightArm.rotation.x+=(0-rightArm.rotation.x)*Math.min(1,dt*10);
    avatar.position.y+=(0-avatar.position.y)*Math.min(1,dt*10);
  }
  playerState.yaw=avatar.rotation.y;
