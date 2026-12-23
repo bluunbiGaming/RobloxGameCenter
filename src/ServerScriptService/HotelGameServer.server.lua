@@ -1,0 +1,189 @@
+-- HOTEL: LAST FLOOR | server-authoritative starter
+-- Place in ServerScriptService as HotelGameServer.server.lua
+local Players = game:GetService("Players")
+local DataStoreService = game:GetService("DataStoreService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Config = require(ReplicatedStorage:WaitForChild("HotelGame"):WaitForChild("Config"))
+local Store = DataStoreService:GetDataStore(Config.DataStoreName)
+
+local remotes = ReplicatedStorage:FindFirstChild("HotelRemotes") or Instance.new("Folder")
+remotes.Name = "HotelRemotes"
+remotes.Parent = ReplicatedStorage
+local shopRemote = remotes:FindFirstChild("ShopRequest") or Instance.new("RemoteFunction")
+shopRemote.Name = "ShopRequest"
+shopRemote.Parent = remotes
+local notifyRemote = remotes:FindFirstChild("Notify") or Instance.new("RemoteEvent")
+notifyRemote.Name = "Notify"
+notifyRemote.Parent = remotes
+
+local sessionData = {}
+local queues = { TopFloor = {}, DoomHallway = {}, JustGoHome = {} }
+
+local function makePart(parent, name, size, cframe, color, material)
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Size = size
+	p.CFrame = cframe
+	p.Anchored = true
+	p.Color = color
+	p.Material = material or Enum.Material.SmoothPlastic
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Parent = parent
+	return p
+end
+
+local function makeLabel(part, title, subtitle, color)
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Front
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 45
+	gui.Parent = part
+	local frame = Instance.new("Frame")
+	frame.Size = UDim2.fromScale(1, 1)
+	frame.BackgroundColor3 = Color3.fromRGB(20, 27, 35)
+	frame.Parent = gui
+	local top = Instance.new("TextLabel")
+	top.Size = UDim2.fromScale(1, .58)
+	top.BackgroundTransparency = 1
+	top.Text = title
+	top.TextColor3 = color
+	top.Font = Enum.Font.GothamBlack
+	top.TextScaled = true
+	top.Parent = frame
+	local bottom = Instance.new("TextLabel")
+	bottom.Position = UDim2.fromScale(0, .58)
+	bottom.Size = UDim2.fromScale(1, .35)
+	bottom.BackgroundTransparency = 1
+	bottom.Text = subtitle
+	bottom.TextColor3 = Color3.fromRGB(235, 235, 230)
+	bottom.Font = Enum.Font.Gotham
+	bottom.TextScaled = true
+	bottom.Parent = frame
+end
+
+local function buildLobby()
+	if Workspace:FindFirstChild("HotelLobbyGenerated") then return end
+	local map = Instance.new("Folder")
+	map.Name = "HotelLobbyGenerated"
+	map.Parent = Workspace
+	local cream = Color3.fromRGB(230, 220, 197)
+	local gold = Color3.fromRGB(190, 151, 69)
+	local teal = Color3.fromRGB(20, 54, 62)
+	local dark = Color3.fromRGB(24, 31, 39)
+	makePart(map, "Grand Marble Floor", Vector3.new(180, 2, 150), CFrame.new(0, -1, 0), cream, Enum.Material.Marble)
+	makePart(map, "Rear Wall", Vector3.new(180, 45, 4), CFrame.new(0, 21, -74), teal, Enum.Material.Marble)
+	makePart(map, "Left Wing", Vector3.new(4, 45, 150), CFrame.new(-88, 21, 0), teal, Enum.Material.Marble)
+	makePart(map, "Right Wing", Vector3.new(4, 45, 150), CFrame.new(88, 21, 0), teal, Enum.Material.Marble)
+	makePart(map, "Upper Balcony", Vector3.new(160, 3, 20), CFrame.new(0, 24, -42), gold, Enum.Material.Metal)
+	for x = -70, 70, 35 do
+		makePart(map, "Gold Column", Vector3.new(5, 38, 5), CFrame.new(x, 18, -55), gold, Enum.Material.Marble)
+		makePart(map, "Column Base", Vector3.new(8, 2, 8), CFrame.new(x, 1, -55), cream, Enum.Material.Marble)
+	end
+	for x = -50, 50, 25 do
+		local light = makePart(map, "Chandelier", Vector3.new(7, 1, 7), CFrame.new(x, 36, 5), gold, Enum.Material.Neon)
+		local point = Instance.new("PointLight")
+		point.Color = Color3.fromRGB(255, 224, 157)
+		point.Brightness = 2.2
+		point.Range = 35
+		point.Parent = light
+	end
+	local spawn = Instance.new("SpawnLocation")
+	spawn.Name = "HotelSpawn"
+	spawn.Size = Vector3.new(12, 1, 12)
+	spawn.Position = Vector3.new(0, 1, 45)
+	spawn.Anchored = true
+	spawn.Neutral = true
+	spawn.Color = gold
+	spawn.Material = Enum.Material.Marble
+	spawn.Parent = map
+
+	local kiosk = makePart(map, "RAM Points Exchange", Vector3.new(16, 12, 10), CFrame.new(0, 6, 22), dark, Enum.Material.Metal)
+	makeLabel(kiosk, "RAM EXCHANGE", "SHOP • LOFT • STYLE", gold)
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = "Open Hotel Shop"
+	prompt.ObjectText = "RAM Points Exchange"
+	prompt.KeyboardKeyCode = Enum.KeyCode.E
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = 14
+	prompt.Parent = kiosk
+	prompt.Triggered:Connect(function(player) notifyRemote:FireClient(player, "SHOP_OPEN") end)
+
+	local modeList = { "TopFloor", "DoomHallway", "JustGoHome" }
+	for i, key in ipairs(modeList) do
+		local mode = Config.Modes[key]
+		local x = (i - 2) * 42
+		local portal = makePart(map, key .. " Portal", Vector3.new(28, 18, 5), CFrame.new(x, 9, -20), mode.Color, Enum.Material.Neon)
+		makeLabel(portal, mode.Name, mode.Description, mode.Color)
+		local pad = makePart(map, key .. " Queue Pad", Vector3.new(26, 1, 18), CFrame.new(x, 0.5, -6), mode.Color, Enum.Material.Neon)
+		pad.Transparency = .15
+		local queuePrompt = Instance.new("ProximityPrompt")
+		queuePrompt.ActionText = "Join " .. mode.Name
+		queuePrompt.ObjectText = "Hotel Game Portal"
+		queuePrompt.HoldDuration = 0
+		queuePrompt.MaxActivationDistance = 12
+		queuePrompt.Parent = pad
+		queuePrompt.Triggered:Connect(function(player)
+			local q = queues[key]
+			if not table.find(q, player) then table.insert(q, player) end
+			notifyRemote:FireClient(player, "QUEUED:" .. mode.Name .. " • " .. #q .. "/" .. mode.MaxPlayers)
+		end)
+	end
+	local sign = makePart(map, "Hotel Title Sign", Vector3.new(48, 10, 2), CFrame.new(0, 30, -70), dark, Enum.Material.Metal)
+	makeLabel(sign, "HOTEL: LAST FLOOR", "CHECK IN. PLAY TO WIN. MAKE IT HOME.", gold)
+end
+
+local function loadPlayer(player)
+	local data = { Points = Config.StartingPoints, LoftLevel = 1, OwnedItems = {} }
+	local ok, saved = pcall(function() return Store:GetAsync("u_" .. player.UserId) end)
+	if ok and type(saved) == "table" then
+		data.Points = tonumber(saved.Points) or data.Points
+		data.LoftLevel = tonumber(saved.LoftLevel) or 1
+		data.OwnedItems = type(saved.OwnedItems) == "table" and saved.OwnedItems or {}
+	end
+	sessionData[player] = data
+	local stats = Instance.new("Folder")
+	stats.Name = "leaderstats"
+	stats.Parent = player
+	local points = Instance.new("IntValue")
+	points.Name = "RAM"
+	points.Value = data.Points
+	points.Parent = stats
+	local loft = Instance.new("IntValue")
+	loft.Name = "LoftLevel"
+	loft.Value = data.LoftLevel
+	loft.Parent = stats
+end
+
+local function savePlayer(player)
+	local data = sessionData[player]
+	if not data then return end
+	local payload = { Points = data.Points, LoftLevel = data.LoftLevel, OwnedItems = data.OwnedItems }
+	pcall(function() Store:SetAsync("u_" .. player.UserId, payload) end)
+end
+
+shopRemote.OnServerInvoke = function(player, itemId)
+	local data = sessionData[player]
+	if not data then return false, "Your hotel account is still loading." end
+	local item
+	for _, entry in ipairs(Config.Shop) do if entry.Id == itemId then item = entry break end end
+	if not item then return false, "That item is not in the hotel catalog." end
+	if data.OwnedItems[itemId] then return false, "You already own this item." end
+	if data.Points < item.Price then return false, "Not enough RAM points." end
+	data.Points -= item.Price
+	data.OwnedItems[itemId] = true
+	if item.Id == "loft_level_2" then data.LoftLevel = math.max(data.LoftLevel, 2) end
+	if item.Id == "vip_room" then data.LoftLevel = math.max(data.LoftLevel, 3) end
+	player.leaderstats.RAM.Value = data.Points
+	player.leaderstats.LoftLevel.Value = data.LoftLevel
+	return true, "Purchased " .. item.Name .. "!"
+end
+
+Players.PlayerAdded:Connect(loadPlayer)
+Players.PlayerRemoving:Connect(function(player) savePlayer(player); sessionData[player] = nil end)
+buildLobby()
+task.spawn(function()
+	while true do task.wait(Config.AutoSaveSeconds); for _, player in ipairs(Players:GetPlayers()) do savePlayer(player) end end
+end)
