@@ -39,15 +39,15 @@ panel.BackgroundTransparency = .08
 panel.Parent = gui
 rounded(panel, 14)
 makeText(panel, "HOTEL: LAST FLOOR", UDim2.new(1, -20, 0, 34), UDim2.fromOffset(10, 7), 20, Color3.fromRGB(213, 177, 99))
-local points = makeText(panel, "RAM  •  loading", UDim2.new(1, -20, 0, 26), UDim2.fromOffset(10, 44), 16)
+local points = makeText(panel, "$  •  loading", UDim2.new(1, -20, 0, 26), UDim2.fromOffset(10, 44), 16)
 local loft = makeText(panel, "LOFT LEVEL 1", UDim2.new(1, -20, 0, 20), UDim2.fromOffset(10, 72), 13, Color3.fromRGB(135, 205, 196))
 
 local function refreshStats()
 	local stats = player:FindFirstChild("leaderstats")
 	if stats then
-		local ram = stats:FindFirstChild("RAM")
+		local money = stats:FindFirstChild("Money")
 		local level = stats:FindFirstChild("LoftLevel")
-		if ram then points.Text = "RAM  •  " .. ram.Value end
+		if money then points.Text = "$" .. money.Value end
 		if level then loft.Text = "LOFT LEVEL " .. level.Value end
 	end
 end
@@ -61,7 +61,7 @@ shop.BackgroundColor3 = Color3.fromRGB(20, 29, 37)
 shop.Visible = false
 shop.Parent = gui
 rounded(shop, 16)
-makeText(shop, "RAM EXCHANGE  /  HOTEL BOUTIQUE", UDim2.new(1, -55, 0, 42), UDim2.fromOffset(18, 8), 19, Color3.fromRGB(213, 177, 99))
+makeText(shop, "HOTEL BOUTIQUE  /  SHOP", UDim2.new(1, -55, 0, 42), UDim2.fromOffset(18, 8), 19, Color3.fromRGB(213, 177, 99))
 local close = Instance.new("TextButton")
 close.Size = UDim2.fromOffset(34, 34)
 close.Position = UDim2.new(1, -43, 0, 10)
@@ -88,7 +88,7 @@ for index, item in ipairs(Config.Shop) do
 	row.BackgroundColor3 = Color3.fromRGB(35, 47, 56)
 	row.Parent = list
 	rounded(row, 10)
-	makeText(row, item.Name .. "\n" .. item.Description .. "  •  " .. item.Price .. " RAM", UDim2.new(1, -115, 1, -8), UDim2.fromOffset(10, 4), 14)
+	makeText(row, item.Name .. "\n" .. item.Description .. "  •  " .. item.Price .. " Money", UDim2.new(1, -115, 1, -8), UDim2.fromOffset(10, 4), 14)
 	local buy = Instance.new("TextButton")
 	buy.Size = UDim2.fromOffset(90, 38)
 	buy.Position = UDim2.new(1, -100, .5, -19)
