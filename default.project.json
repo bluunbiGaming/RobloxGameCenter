@@ -1,0 +1,19 @@
+{
+  "name": "HotelLastFloor",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "HotelGame": {
+        "$path": "src/ReplicatedStorage/HotelGame"
+      }
+    },
+    "ServerScriptService": {
+      "$path": "src/ServerScriptService"
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "$path": "src/StarterPlayer/StarterPlayerScripts"
+      }
+    }
+  }
+}
