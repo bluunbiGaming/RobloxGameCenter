@@ -54,6 +54,27 @@
 .introCopy .eyebrow{font-size:11px;letter-spacing:.36em;color:#d6b574;font-weight:800}.introCopy h1{font-family:Georgia,serif;font-size:clamp(29px,7vw,52px);letter-spacing:.12em;margin:13px 0 8px;color:#f5e7c9}.introCopy p{font-size:12px;letter-spacing:.18em;color:#c4cbd0}
 #startElevator{position:absolute;z-index:9;bottom:21%;left:50%;transform:translateX(-50%);padding:16px 42px;border:1px solid #e8ce91;border-radius:3px;background:linear-gradient(135deg,#d6b574,#94703b);color:#111b22;font-size:13px;font-weight:900;letter-spacing:.22em;box-shadow:0 7px 30px #0008;cursor:pointer;white-space:nowrap}
 #introStatus{position:absolute;z-index:9;bottom:15%;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.16em;color:#f0d7a3;opacity:0;transition:opacity .3s}#introScreen.arriving #introStatus{opacity:1}#introScreen.arriving #startElevator{opacity:0;pointer-events:none}
+/* Friendly, stylish hotel elevator attendant character */
+.elevatorHost{position:absolute;z-index:6;left:35%;bottom:13%;width:clamp(115px,22vw,230px);height:clamp(250px,48vh,430px);filter:drop-shadow(0 12px 15px #0008);pointer-events:none}
+.hostHair{position:absolute;left:23%;top:3%;width:56%;height:23%;border-radius:48% 48% 35% 35%;background:radial-gradient(circle at 25% 30%,#242020 0 15%,#100e10 40%,#050506 78%);box-shadow:-12px 8px 0 -2px #090809,12px 8px 0 -2px #090809}
+.hostHead{position:absolute;left:31%;top:8%;width:39%;height:19%;border-radius:44% 44% 47% 47%;background:linear-gradient(100deg,#4b261b,#75402d 45%,#482318);border:1px solid #3b2018}
+.hostEyes{position:absolute;top:42%;left:18%;right:18%;height:3px;background:linear-gradient(90deg,#17100e 0 22%,transparent 22% 58%,#17100e 58%);border-radius:3px}
+.hostSmile{position:absolute;left:38%;top:66%;width:25%;height:7%;border-bottom:2px solid #e8b6a3;border-radius:0 0 50% 50%}
+.hostNeck{position:absolute;left:44%;top:24%;width:13%;height:7%;background:#603322}
+.hostBody{position:absolute;left:20%;top:29%;width:60%;height:43%;border-radius:22% 22% 8% 8%;background:linear-gradient(90deg,#10141a,#262c34 45%,#12161c);border:2px solid #b99a5d;clip-path:polygon(20% 0,80% 0,100% 22%,88% 100%,12% 100%,0 22%)}
+.hostShirt{position:absolute;left:35%;top:0;width:30%;height:52%;background:#f1e9dc;clip-path:polygon(0 0,100% 0,55% 100%,45% 100%)}
+.hostScarf{position:absolute;left:43%;top:0;width:14%;height:60%;background:linear-gradient(#d8b36a,#8d6835);clip-path:polygon(0 0,100% 0,70% 100%,30% 100%)}
+.hostBadge{position:absolute;right:12%;top:35%;padding:2px 5px;background:#d8b36a;color:#171c22;font:bold 8px system-ui;border-radius:2px}
+.hostArm{position:absolute;top:34%;width:16%;height:35%;background:linear-gradient(90deg,#171b21,#2b3038);border:2px solid #b99a5d;border-radius:12px;transform-origin:top center}
+.hostArmLeft{left:15%;transform:rotate(12deg)}.hostArmRight{right:15%;transform:rotate(-22deg)}
+.hostLeg{position:absolute;top:69%;width:24%;height:25%;background:linear-gradient(90deg,#10141a,#292e35);border:1px solid #b99a5d;border-radius:5px}
+.hostLegLeft{left:27%}.hostLegRight{right:27%}
+.hostShoes{position:absolute;bottom:0;left:22%;width:60%;height:7%;background:linear-gradient(#17191c,#050607);border-radius:50%}
+.hostGreeting{position:absolute;left:100%;top:43%;width:clamp(135px,25vw,245px);padding:10px 13px;border:1px solid #d8b36a88;border-radius:12px;background:#101923dd;color:#f3e4c4;font:clamp(10px,1.5vw,13px)/1.5 system-ui;text-align:left;box-shadow:0 8px 22px #0005}
+#introScreen.traveling .elevatorHost{transform:translateY(-5px) scale(1.04);transition:transform 2s ease}
+@media(max-width:520px){.elevatorHost{left:25%;bottom:13%;width:145px;height:270px}.hostGreeting{left:88%;top:46%;width:125px;padding:8px;font-size:10px}.introCopy{top:9%}}
+@media(max-height:620px){.elevatorHost{height:220px;bottom:12%}.hostGreeting{top:40%}}
+@media(max-width:360px){.hostGreeting{left:78%;width:115px}.elevatorHost{left:22%}}
 @media(max-height:620px){.introCopy{top:14%}#startElevator{bottom:17%}.elevatorCabin{height:88vh}}
 </style>
 </head>
@@ -67,6 +88,13 @@
   <div class="cabinMirror"></div><div class="cabinRail"></div>
   <div class="elevatorPanel"><div class="floorLabel">CURRENT FLOOR</div><div class="floorDisplay">01</div><div class="floorLabel">GROUND</div><div class="elevatorButtons"><span>G</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div><div class="elevatorAlarm">DOOR OPEN ◀ ▶ DOOR CLOSE</div></div>
   <div class="elevatorDoors"><div class="elevatorDoor left"></div><div class="elevatorDoor right"></div></div><div class="doorSeam"></div>
+  <div class="elevatorHost" aria-label="Maya, stylish Black woman hotel elevator attendant">
+   <div class="hostHair"></div><div class="hostHead"><div class="hostEyes"></div><div class="hostSmile"></div></div>
+   <div class="hostNeck"></div><div class="hostBody"><div class="hostShirt"></div><div class="hostScarf"></div><div class="hostBadge">MAYA</div></div>
+   <div class="hostArm hostArmLeft"></div><div class="hostArm hostArmRight"></div>
+   <div class="hostLeg hostLegLeft"></div><div class="hostLeg hostLegRight"></div><div class="hostShoes"></div>
+   <div class="hostGreeting">“Welcome aboard!<br/>Which floor can I take you to?”</div>
+  </div>
  </div>
  <div class="introCopy"><div class="eyebrow">WELCOME ABOARD • GRAND ROYAL</div><h1>HOTEL: LAST FLOOR</h1><p>LUXURY • SURVIVAL • SOCIAL</p></div>
  <button id="startElevator">START ELEVATOR</button><div id="introStatus">ELEVATOR DESCENDING • PLEASE STAND BY</div>
