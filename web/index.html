@@ -722,7 +722,7 @@ for(let i=0;i<3;i++){const x=[-15,0,15][i];box('mode portal side',x-2.1,2,-7, .3
 // player avatar: 1.75m tall blocky human, with 0.3m shoes and realistic proportions
 const avatar=new THREE.Group();avatar.rotation.y=Math.PI;scene.add(avatar); // Start facing into the hotel, away from the screen-camera.
 function part(parent,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
-part(avatar,.46,.72,.28,blue,0,1.05,0);part(avatar,.14,.18,.16,skin,0,1.49,0);part(avatar,.42,.43,.4,skin,0,1.79,0);part(avatar,.44,.12,.42,black,0,2.06,0);
+part(avatar,.46,.72,.28,playerRed,0,1.05,0);part(avatar,.14,.18,.16,skin,0,1.49,0);part(avatar,.42,.43,.4,skin,0,1.79,0);part(avatar,.44,.12,.42,black,0,2.06,0);
 const leftArm=new THREE.Group(),rightArm=new THREE.Group(),leftLeg=new THREE.Group(),rightLeg=new THREE.Group();
 leftArm.position.set(-.34,1.38,0);rightArm.position.set(.34,1.38,0);
 leftLeg.position.set(-.14,.72,0);rightLeg.position.set(.14,.72,0);
@@ -1037,7 +1037,7 @@ for(let i=0;i<3;i++){const x=[-15,0,15][i];box('mode portal side',x-2.1,2,-7, .3
 // player avatar: 1.75m tall blocky human, with 0.3m shoes and realistic proportions
 const avatar=new THREE.Group();avatar.rotation.y=Math.PI;scene.add(avatar); // Start facing into the hotel, away from the screen-camera.
 function part(parent,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
-part(avatar,.46,.72,.28,blue,0,1.05,0);part(avatar,.14,.18,.16,skin,0,1.49,0);part(avatar,.42,.43,.4,skin,0,1.79,0);part(avatar,.44,.12,.42,black,0,2.06,0);
+part(avatar,.46,.72,.28,playerRed,0,1.05,0);part(avatar,.14,.18,.16,skin,0,1.49,0);part(avatar,.42,.43,.4,skin,0,1.79,0);part(avatar,.44,.12,.42,black,0,2.06,0);
 const leftArm=new THREE.Group(),rightArm=new THREE.Group(),leftLeg=new THREE.Group(),rightLeg=new THREE.Group();
 leftArm.position.set(-.34,1.38,0);rightArm.position.set(.34,1.38,0);
 leftLeg.position.set(-.14,.72,0);rightLeg.position.set(.14,.72,0);
