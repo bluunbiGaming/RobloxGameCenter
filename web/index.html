@@ -326,12 +326,35 @@ const cameraDistance=7.4,cameraHeight=4.1,cameraLookHeight=1.45,cameraSmooth=7.2
 let cameraYawTarget=0,cameraPitchTarget=.12,cameraInitialized=false,avatarYawTarget=0;
 let dodgeVelocity=new THREE.Vector3(),dodgeTimer=0,dodgeCooldown=0,walkPhase=0;
 const forward=new THREE.Vector3(),rightVec=new THREE.Vector3(),moveVec=new THREE.Vector3(),desiredCamera=new THREE.Vector3(),cameraTarget=new THREE.Vector3(),lookTarget=new THREE.Vector3();
+// High-speed lateral dodge with a short, punchy acceleration and visible wind streaks.
+let dodgeWindTimer=0,dodgeWindSide=0;
+const dodgeWindGroup=new THREE.Group();scene.add(dodgeWindGroup);
+const dodgeWindMaterial=new THREE.MeshBasicMaterial({color:0x9beaff,transparent:true,opacity:.72,depthWrite:false});
+const dodgeWindCoreMaterial=new THREE.MeshBasicMaterial({color:0xeafcff,transparent:true,opacity:.9,depthWrite:false});
+const dodgeWindStreaks=[];
+for(let i=0;i<13;i++){
+ const length=.65+Math.random()*1.5;
+ const streak=new THREE.Mesh(new THREE.CylinderGeometry(.012,.045,length,5),i%3===0?dodgeWindCoreMaterial:dodgeWindMaterial);
+ streak.rotation.z=Math.PI/2;streak.visible=false;dodgeWindGroup.add(streak);dodgeWindStreaks.push(streak);
+}
 function startDodge(side){
  if(dodgeCooldown>0)return;
  const right=new THREE.Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
- dodgeVelocity.copy(right).multiplyScalar(side*12.5);
- dodgeTimer=.24;dodgeCooldown=.72;
- avatar.rotation.z=side*.16;
+ // Fast burst: strong initial sideways impulse, then a short smooth decay.
+ dodgeVelocity.copy(right).multiplyScalar(side*27);
+ dodgeTimer=.34;dodgeCooldown=.48;
+ dodgeWindTimer=.42;dodgeWindSide=side;
+ avatar.rotation.z=-side*.24;
+ avatar.position.y=.12;
+ // Wind trails stream backward from the body opposite the dodge direction.
+ dodgeWindGroup.visible=true;
+ for(let i=0;i<dodgeWindStreaks.length;i++){
+  const streak=dodgeWindStreaks[i];
+  streak.visible=true;
+  streak.position.set(-side*(.45+Math.random()*1.5),.45+Math.random()*1.5,(Math.random()-.5)*.85);
+  streak.scale.set(1,.75+Math.random()*1.25,1);
+  streak.rotation.z=side>0?Math.PI/2:-Math.PI/2;
+ }
 }
 document.getElementById('dodgeLeft').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();startDodge(-1)});
 document.getElementById('dodgeRight').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();startDodge(1)});
@@ -364,8 +387,21 @@ function movePlayer(dt){
  // Resolve each axis independently so the avatar slides along walls instead of sticking.
  if(!isBlocked(nextX,playerState.z))playerState.x=nextX;
  if(!isBlocked(playerState.x,nextZ))playerState.z=nextZ;
- if(dodgeTimer>0){dodgeTimer=Math.max(0,dodgeTimer-dt);dodgeVelocity.multiplyScalar(Math.exp(-dt*9));}
+ if(dodgeTimer>0){dodgeTimer=Math.max(0,dodgeTimer-dt);dodgeVelocity.multiplyScalar(Math.exp(-dt*5.2));}
  else{dodgeVelocity.set(0,0,0);avatar.rotation.z+=(0-avatar.rotation.z)*Math.min(1,dt*10);}
+ // Animate wind gust streaks from the avatar in the direction of the lateral burst.
+ if(dodgeWindTimer>0){
+  dodgeWindTimer=Math.max(0,dodgeWindTimer-dt);
+  dodgeWindGroup.position.set(playerState.x,0,playerState.z);
+  dodgeWindGroup.rotation.y=cameraYaw;
+  const fade=Math.min(1,dodgeWindTimer/.16);
+  dodgeWindStreaks.forEach((streak,i)=>{
+   streak.visible=true;
+   streak.material.opacity=(i%3===0?.9:.68)*fade;
+   streak.position.x-=dodgeWindSide*dt*(8+i*.45);
+   streak.scale.y=Math.max(.15,fade);
+  });
+ }else{dodgeWindGroup.visible=false;dodgeWindStreaks.forEach(s=>s.visible=false);}
  dodgeCooldown=Math.max(0,dodgeCooldown-dt);
  // Keep the avatar facing the direction the camera looks, just like SquadWatch.
  // Camera yaw changes from right-thumb dragging; the body smoothly follows even while idle.
