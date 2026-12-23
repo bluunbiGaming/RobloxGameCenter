@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101923"><title>HOTEL: LAST FLOOR — Mobile Playtest</title>
+<style>
+:root{--gold:#d8b36a;--cream:#f1e7d2;--teal:#4ec6b4;--ink:#101923;--panel:#16232eea}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101923;color:var(--cream);font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}canvas{display:block;width:100vw;height:100vh;background:#16232e}#hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:env(safe-area-inset-top,10px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.brand,.pill,.panel{background:var(--panel);border:1px solid #d8b36a66;backdrop-filter:blur(10px);border-radius:14px;box-shadow:0 8px 30px #0005}.brand{padding:10px 13px}.brand strong{display:block;letter-spacing:.1em;color:var(--gold);font-size:clamp(13px,3.4vw,18px)}.brand small{font-size:11px;opacity:.8}.pill{padding:10px 12px;color:var(--gold);font-weight:800;font-size:13px}.hint{position:absolute;top:82px;left:50%;transform:translateX(-50%);background:#101923cc;border-radius:30px;padding:8px 13px;font-size:12px;white-space:nowrap;max-width:90vw;text-align:center}.bottom{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:end;gap:12px}.dpad{display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px 52px;gap:5px;pointer-events:auto}.ctl,.action{border:1px solid #d8b36a88;background:#14212ddd;color:var(--cream);font-weight:800;border-radius:15px;font-size:20px;touch-action:none;user-select:none}.ctl:active,.action:active{background:#4b6b6c}.up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}.actions{display:flex;flex-direction:column;gap:9px;pointer-events:auto}.action{font-size:12px;letter-spacing:.04em;padding:13px 15px;min-width:120px}.action.primary{background:#b88f49;color:#101923;border-color:#e9ca8d}.panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,440px);padding:20px;pointer-events:auto;text-align:center;display:none}.panel h2{color:var(--gold);margin:0 0 8px;letter-spacing:.07em}.panel p{font-size:14px;line-height:1.5;opacity:.9}.choices{display:grid;gap:9px;margin-top:14px}.choices button{border:1px solid #d8b36a77;background:#243644;color:var(--cream);border-radius:12px;padding:14px;font-weight:750;text-align:left}.choices button span{display:block;color:#b5c8c5;font-size:12px;font-weight:500;margin-top:4px}.status{position:absolute;right:12px;top:132px;background:#101923bb;border-radius:9px;padding:7px 10px;font-size:11px;color:#a6e7c8}.status.bad{color:#ff9b9b}.toast{position:absolute;bottom:145px;left:50%;transform:translateX(-50%);background:#101923ed;border:1px solid #d8b36a77;padding:10px 14px;border-radius:12px;font-size:13px;display:none;max-width:90vw;text-align:center}.foot{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:9px;opacity:.5;white-space:nowrap}@media(min-width:800px){.dpad{transform:scale(1.1);transform-origin:bottom left}.actions{flex-direction:row}.hint{top:100px}}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Hotel Last Floor game canvas"></canvas>
+<div id="hud">
+<div class="top"><div class="brand"><strong>HOTEL: LAST FLOOR</strong><small>LUXURY • SURVIVAL • SOCIAL</small></div><div class="pill" id="ram">◆ 250 RAM</div></div>
+<div class="hint" id="hint">Explore the grand lobby • Walk with the controls</div>
+<div class="status" id="checks">COLLISION CHECKS: RUNNING</div>
+<div class="bottom"><div class="dpad"><button class="ctl up" data-dir="up">▲</button><button class="ctl left" data-dir="left">◀</button><button class="ctl down" data-dir="down">▼</button><button class="ctl right" data-dir="right">▶</button></div><div class="actions"><button class="action" id="interact">INTERACT</button><button class="action primary" id="shopBtn">RAM EXCHANGE</button></div></div>
+<div class="panel" id="menu"><h2>HOTEL CHECK-IN</h2><p>Choose a game experience. This mobile browser build is a local playtest; multiplayer and account cloud saves will be added later.</p><div class="choices"><button data-mode="top">TOP FLOOR <span>Survival arena • 30 players enter, one winner</span></button><button data-mode="doom">DOOM HALLWAY <span>Trap course • 20 race, 3 win</span></button><button data-mode="home">JUST WANNA GO HOME <span>Solo mini quest • Find the exit</span></button><button data-mode="lobby">RETURN TO LOBBY <span>Back to the hotel hub</span></button></div></div>
+<div class="panel" id="shop"><h2>RAM EXCHANGE</h2><p>Spend your playtest points on luxury upgrades.</p><div class="choices" id="shopItems"></div><button class="action" id="shopClose">CLOSE</button></div>
+<div class="toast" id="toast"></div><div class="foot">MOBILE PLAYTEST • WALLS HAVE SOLID COLLISION • PROTOTYPE VERSION</div>
+</div>
+<script>
+(()=>{'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),hint=document.getElementById('hint'),ramEl=document.getElementById('ram'),checks=document.getElementById('checks'),menu=document.getElementById('menu'),shop=document.getElementById('shop'),toastEl=document.getElementById('toast');
+let W=0,H=0,scale=1,ram=250,mode='lobby',toastTimer=0,roundTime=0,won=false;
+const player={x:0,y:0,r:12,speed:190};
+const keys={up:false,down:false,left:false,right:false};
+let world={w:1000,h:700,walls:[],decor:[],portals:[]};
+const shopItems=[['Velvet Sofa',80,'A plush apartment centerpiece.'],['Gold Floor Lamp',55,'Warm luxury lighting.'],['Crystal Coffee Table',70,'A shiny lobby-inspired piece.'],['Loft Upgrade',150,'Future loft expansion unlock.']];
+function resize(){W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*devicePixelRatio);canvas.height=Math.floor(H*devicePixelRatio);ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);scale=Math.min(W/1000,H/700);buildWorld()}
+function buildWorld(){
+ world={w:1000,h:700,walls:[],decor:[],portals:[]};
+ const wall=(x,y,w,h)=>world.walls.push({x,y,w,h});
+ if(mode==='lobby'){
+ wall(0,0,1000,28);wall(0,672,1000,28);wall(0,0,28,700);wall(972,0,28,700);
+ // interior partitions and pillars — all solid
+ wall(180,110,20,170);wall(180,280,220,20);wall(800,110,20,190);wall(600,280,220,20);
+ for(const x of [130,300,500,700,870])for(const y of [100,580])wall(x,y,26,26);
+ world.portals=[{x:270,y:480,w:120,h:60,name:'TOP FLOOR',type:'top',c:'#c8a05b'},{x:440,y:480,w:120,h:60,name:'DOOM HALL',type:'doom',c:'#db5360'},{x:610,y:480,w:120,h:60,name:'GO HOME',type:'home',c:'#55b9ad'}];
+ player.x=500;player.y=370;hint.textContent='Explore the grand lobby • Portals are at the bottom of the hall';
+ }else{
+ wall(0,0,1000,28);wall(0,672,1000,28);wall(0,0,28,700);wall(972,0,28,700);
+ if(mode==='doom'){for(let x=160;x<850;x+=170){wall(x,170,28,150);wall(x+65,390,28,160)}hint.textContent='DOOM HALLWAY • dodge the barriers and reach the glowing finish';}
+ if(mode==='top'){for(let x=200;x<800;x+=150)wall(x,160,26,360);hint.textContent='TOP FLOOR • weave through the columns and reach the gold exit';}
+ if(mode==='home'){wall(170,160,26,400);wall(170,160,500,26);wall(650,160,26,240);wall(350,430,326,26);hint.textContent='JUST WANNA GO HOME • find your way around the room to the exit';}
+ world.portals=[{x:850,y:300,w:75,h:100,name:'EXIT',type:'exit',c:'#e5c36d'}];player.x=80;player.y=350;
+ }
+}
+function rectHit(x,y,r,b){return x+r>b.x&&x-r<b.x+b.w&&y+r>b.y&&y-r<b.y+b.h}
+function blocked(x,y){return world.walls.some(b=>rectHit(x,y,player.r,b))}
+// Regression check: verify boundary and an interior wall block movement
+function runCollisionTests(){const old=player.x;player.x=14;const boundary=blocked(player.x,player.y);player.x=190;player.y=150;const interior=blocked(player.x,player.y);player.x=old;player.y=mode==='lobby'?370:350;const pass=boundary&&interior;checks.textContent=pass?'COLLISION TESTS: PASS':'COLLISION TESTS: FAIL';checks.className='status'+(pass?'':' bad');return pass}
+function move(dx,dy){let nx=player.x+dx;if(!blocked(nx,player.y))player.x=nx;let ny=player.y+dy;if(!blocked(player.x,ny))player.y=ny;player.x=Math.max(player.r+28,Math.min(world.w-player.r-28,player.x));player.y=Math.max(player.r+28,Math.min(world.h-player.r-28,player.y))}
+function showToast(t){toastEl.textContent=t;toastEl.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.style.display='none',2400)}
+function nearby(){return world.portals.find(p=>player.x>p.x-45&&player.x<p.x+p.w+45&&player.y>p.y-45&&player.y<p.y+p.h+45)}
+function draw(){
+ ctx.clearRect(0,0,W,H);ctx.save();ctx.translate((W-world.w*scale)/2,(H-world.h*scale)/2);ctx.scale(scale,scale);
+ const grad=ctx.createLinearGradient(0,0,0,700);grad.addColorStop(0,'#263b48');grad.addColorStop(1,'#14232d');ctx.fillStyle=grad;ctx.fillRect(0,0,1000,700);
+ // gold floor inlay, tile grid
+ ctx.strokeStyle='#c7a15b25';ctx.lineWidth=1;for(let x=40;x<1000;x+=80){ctx.beginPath();ctx.moveTo(x,30);ctx.lineTo(x,670);ctx.stroke()}for(let y=40;y<700;y+=80){ctx.beginPath();ctx.moveTo(30,y);ctx.lineTo(970,y);ctx.stroke()}
+ if(mode==='lobby'){ctx.fillStyle='#e7d8b8';ctx.fillRect(28,28,944,644);ctx.fillStyle='#203945';ctx.fillRect(28,28,944,72);ctx.fillStyle='#d8b36a';ctx.font='bold 30px Georgia';ctx.textAlign='center';ctx.fillText('THE GRAND ROYAL HOTEL',500,74);ctx.fillStyle='#d8b36a';ctx.fillRect(390,115,220,20);ctx.fillStyle='#2c3d47';ctx.fillRect(390,135,220,170);ctx.fillStyle='#d8b36a';ctx.font='bold 20px system-ui';ctx.fillText('RAM EXCHANGE',500,210);ctx.fillStyle='#f3e8d2';ctx.font='14px system-ui';ctx.fillText('SHOP • STYLE • LOFT',500,240);
+ for(const p of world.portals){ctx.shadowColor=p.c;ctx.shadowBlur=16;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.w,p.h);ctx.shadowBlur=0;ctx.fillStyle='#15232c';ctx.font='bold 13px system-ui';ctx.fillText(p.name,p.x+p.w/2,p.y+p.h/2+5)}
+ }else{ctx.fillStyle='#1a2b37';ctx.fillRect(28,28,944,644);world.portals.forEach(p=>{ctx.shadowColor=p.c;ctx.shadowBlur=24;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.w,p.h);ctx.shadowBlur=0;ctx.fillStyle='#10202a';ctx.font='bold 17px system-ui';ctx.fillText(p.name,p.x+p.w/2,p.y+p.h/2+6)});}
+ // Walls have visible depth and are the same rectangles used by collision
+ world.walls.forEach(b=>{ctx.fillStyle='#101922';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle='#d8b36a';ctx.fillRect(b.x,b.y,b.w,4);ctx.strokeStyle='#526773';ctx.strokeRect(b.x,b.y,b.w,b.h)});
+ // Player shadow + avatar
+ ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(player.x,player.y+12,14,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e8c77d';ctx.beginPath();ctx.arc(player.x,player.y,player.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#20343f';ctx.beginPath();ctx.arc(player.x,player.y-4,7,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff4d5';ctx.lineWidth=2;ctx.stroke();
+ ctx.restore();
+}
+let last=performance.now();function loop(now){const dt=Math.min((now-last)/1000,.04);last=now;if(!menu.style.display||menu.style.display==='none'){let dx=(keys.right?1:0)-(keys.left?1:0),dy=(keys.down?1:0)-(keys.up?1:0);if(dx||dy){const len=Math.hypot(dx,dy);move(dx/len*player.speed*dt,dy/len*player.speed*dt)}}draw();requestAnimationFrame(loop)}
+function openMenu(){menu.style.display='block';shop.style.display='none'}function closePanels(){menu.style.display='none';shop.style.display='none'}
+document.querySelectorAll('[data-dir]').forEach(b=>{const d=b.dataset.dir;const start=e=>{e.preventDefault();keys[d]=true};const stop=e=>{e.preventDefault();keys[d]=false};b.addEventListener('pointerdown',start);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,stop))});
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='w'||k==='arrowup')keys.up=true;if(k==='s'||k==='arrowdown')keys.down=true;if(k==='a'||k==='arrowleft')keys.left=true;if(k==='d'||k==='arrowright')keys.right=true;if(k==='e')interact()});window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='w'||k==='arrowup')keys.up=false;if(k==='s'||k==='arrowdown')keys.down=false;if(k==='a'||k==='arrowleft')keys.left=false;if(k==='d'||k==='arrowright')keys.right=false});
+function interact(){const p=nearby();if(!p){showToast('Walk closer to a portal or the RAM Exchange.');return}if(p.type==='exit'){if(mode==='home'){ram+=100;ramEl.textContent='◆ '+ram+' RAM';showToast('Quest complete! +100 RAM points');mode='lobby';buildWorld();runCollisionTests()}else{mode='lobby';buildWorld();runCollisionTests();showToast('Back in the hotel lobby!')}return}mode=p.type;buildWorld();runCollisionTests();showToast('Entered '+p.name+' playtest!')}
+document.getElementById('interact').addEventListener('click',interact);document.getElementById('shopBtn').addEventListener('click',()=>{shop.style.display='block';menu.style.display='none'});document.getElementById('shopClose').addEventListener('click',()=>shop.style.display='none');
+shopItems.forEach(([name,cost,desc])=>{const b=document.createElement('button');b.innerHTML=name+' — '+cost+' RAM<span>'+desc+'</span>';b.addEventListener('click',()=>{if(ram<cost){showToast('Not enough RAM yet.');return}ram-=cost;ramEl.textContent='◆ '+ram+' RAM';showToast('Purchased '+name+'! Loft customization is coming soon.');});document.getElementById('shopItems').appendChild(b)});
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.mode;closePanels();if(m==='lobby'){mode='lobby';buildWorld()}else{mode=m;buildWorld()}runCollisionTests();showToast(m==='lobby'?'Checked in to the lobby.':'Loaded '+m.toUpperCase()+' challenge!')}));
+canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0){const x=(e.clientX-(W-world.w*scale)/2)/scale,y=(e.clientY-(H-world.h*scale)/2)/scale;player.x=x;player.y=y;if(blocked(x,y)){player.x=500;player.y=370;showToast('That spot is blocked by a wall.')}}});
+resize();runCollisionTests();shop.style.display='none';menu.style.display='none';requestAnimationFrame(loop);window.addEventListener('resize',resize);
+})();
+</script>
+</body></html>
