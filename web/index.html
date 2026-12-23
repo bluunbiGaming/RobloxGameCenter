@@ -13,6 +13,24 @@
 /* Elevator intro / cinematic lobby arrival */
 #introScreen{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#3b4a50 0%,#121c25 68%,#080d12 100%);color:#f4e7cb;transition:opacity 1s ease,visibility 1s ease}
 #introScreen.dismissed{opacity:0;visibility:hidden;pointer-events:none}
+/* View through the elevator doors into the same grand hotel lobby environment */
+.arrivalLobby{position:absolute;inset:0;overflow:hidden;z-index:1;background:linear-gradient(#293d4b 0%,#9aabb0 42%,#d9c7a5 43%,#8a7558 100%);opacity:0;transition:opacity .45s ease}
+.arrivalLobbyCeiling{position:absolute;top:0;left:0;right:0;height:16%;background:linear-gradient(#171f27,#51483a 70%,#d4b477);border-bottom:8px solid #b99a5d}
+.arrivalLobbyBack{position:absolute;left:12%;right:12%;top:16%;height:54%;background:linear-gradient(90deg,#233744,#405361 48%,#233744);border:4px solid #b99a5d;box-shadow:inset 0 0 35px #0008}
+.arrivalLobbySign{position:absolute;z-index:2;top:21%;left:50%;transform:translateX(-50%);width:55%;padding:10px 8px;text-align:center;background:#34251d;border:3px solid #c49b55;color:#f0d49a;font:bold clamp(13px,3vw,25px) Georgia;letter-spacing:.1em;box-shadow:0 5px 20px #0008}
+.arrivalLobbySign small{display:block;font:clamp(7px,1.3vw,12px) Georgia;letter-spacing:.18em;margin-top:5px}
+.arrivalLobbyWindows{position:absolute;top:35%;left:16%;right:16%;height:30%;display:flex;gap:2%;justify-content:space-around}
+.arrivalLobbyWindows i{flex:1;border:4px solid #b99a5d;background:linear-gradient(145deg,#a6c1ca,#354e60 55%,#8c9da5);box-shadow:inset 0 0 18px #0008}
+.arrivalLobbyReception{position:absolute;z-index:2;top:52%;left:50%;transform:translateX(-50%);width:42%;height:16%;background:linear-gradient(#d5b574,#60462b);border:4px solid #b99a5d;box-shadow:0 12px 25px #0008;text-align:center;padding-top:5%;color:#18212a;font:bold clamp(12px,2.5vw,22px) Georgia}
+.arrivalLobbyReception small{display:block;font:clamp(6px,1vw,10px) system-ui;letter-spacing:.12em;margin-top:6px}
+.arrivalLobbyPillar{position:absolute;top:15%;height:59%;width:9%;background:linear-gradient(90deg,#574936,#e0cba3 35%,#f0e1c4 55%,#806947);border:3px solid #b99a5d;box-shadow:0 0 18px #0005}
+.pillarLeft{left:4%}.pillarRight{right:4%}
+.arrivalLobbyChandelier{position:absolute;top:15%;left:50%;width:30%;height:4%;transform:translateX(-50%);border:5px solid #c9a86a;border-radius:50%;box-shadow:0 12px 20px #ffdf9b55}
+.arrivalLobbySofa{position:absolute;bottom:23%;width:20%;height:12%;background:linear-gradient(#405b6c,#1b2b36);border:4px solid #b99a5d;border-radius:15px 15px 4px 4px;box-shadow:0 12px 20px #0006}
+.sofaLeft{left:15%}.sofaRight{right:15%}
+.arrivalLobbyFloor{position:absolute;bottom:0;left:0;right:0;height:29%;background:repeating-linear-gradient(90deg,#d7c6a7 0 8%,#b5a181 8.2% 8.5%),repeating-linear-gradient(0deg,#d7c6a7 0 20%,#b5a181 20.2% 20.5%);border-top:5px solid #b99a5d}
+#introScreen.opening .arrivalLobby{opacity:1}
+#introScreen.opening .elevatorCabin{background:transparent}
 .introGlow{position:absolute;width:70vw;height:70vw;max-width:650px;max-height:650px;border-radius:50%;background:#d4aa5a12;filter:blur(25px)}
 .elevatorCabin{position:absolute;inset:0;width:100vw;height:100dvh;border:0;box-shadow:none;background:linear-gradient(90deg,#151e27 0%,#6b747b 7%,#303a43 12%,#252f38 18%,#252f38 82%,#303a43 88%,#6b747b 93%,#151e27 100%);overflow:hidden}
 .cabinSide{position:absolute;top:0;bottom:0;width:12%;background:linear-gradient(90deg,#18232c,#737b80 35%,#3c464e 75%,#1b252e);border-right:3px solid #b99a5d;border-left:3px solid #b99a5d}
@@ -82,7 +100,15 @@
 <canvas id="game" aria-label="Hotel Last Floor game canvas"></canvas>
 
 <div id="introScreen" aria-label="Full-screen realistic elevator interior start screen">
- <div class="introGlow"></div><div class="elevatorCabin">
+ <div class="introGlow"></div><div class="arrivalLobby" aria-hidden="true">
+  <div class="arrivalLobbyCeiling"></div><div class="arrivalLobbyBack"></div>
+  <div class="arrivalLobbySign">THE GRAND ROYAL <small>HOTEL • EST. 1928</small></div>
+  <div class="arrivalLobbyWindows"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="arrivalLobbyReception"><div>RECEPTION</div><small>WELCOME TO THE GRAND ROYAL</small></div>
+  <div class="arrivalLobbyPillar pillarLeft"></div><div class="arrivalLobbyPillar pillarRight"></div>
+  <div class="arrivalLobbyChandelier"></div><div class="arrivalLobbySofa sofaLeft"></div><div class="arrivalLobbySofa sofaRight"></div>
+  <div class="arrivalLobbyFloor"></div>
+ </div><div class="elevatorCabin">
   <div class="cabinCeiling"></div><div class="cabinFloor"></div>
   <div class="cabinSide left"></div><div class="cabinSide right"></div>
   <div class="cabinMirror"></div><div class="cabinRail"></div>
