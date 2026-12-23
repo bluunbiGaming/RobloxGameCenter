@@ -108,6 +108,15 @@
 #startElevator{z-index:11!important;max-width:90vw!important;white-space:normal!important;text-align:center!important;line-height:1.25!important;padding:14px clamp(18px,5vw,42px)!important;}
 @media(max-width:520px){.elevatorPanel{right:7px!important;top:25%!important;width:76px!important;min-height:205px!important;padding:6px 4px!important;gap:6px!important;}.elevatorPanel .elevatorButtons{gap:3px!important;}.elevatorPanel .elevatorButtons span{font-size:10px!important;}.elevatorPanel .floorLabel{font-size:8px!important;letter-spacing:0!important;}.elevatorPanel .floorDisplay{font-size:27px!important;}.elevatorPanel .elevatorAlarm{font-size:7px!important;}.introCopy{top:7%!important;}.introCopy h1{font-size:clamp(22px,6vw,36px)!important;letter-spacing:.07em!important;}}
 @media(max-height:620px){.elevatorPanel{top:23%!important;min-height:170px!important;gap:4px!important;}.introCopy{top:5%!important;}}
+
+/* Make elevator attendant unmistakable and layer her above the cabin doors/lobby reveal. */
+.elevatorCabin{z-index:2!important;}
+.arrivalLobby{z-index:1!important;}
+.elevatorHost{z-index:8!important;left:clamp(18%,calc(50% - 155px),35%)!important;bottom:12%!important;width:clamp(150px,29vw,260px)!important;height:clamp(290px,54vh,460px)!important;opacity:1!important;visibility:visible!important;filter:drop-shadow(0 0 8px #d8b36a66) drop-shadow(0 14px 18px #000b)!important;}
+.hostHead{background:linear-gradient(100deg,#6d3928,#a35e43 45%,#60301f)!important;}
+.hostBody{background:linear-gradient(90deg,#080b10,#343b46 45%,#0b1017)!important;border:3px solid #e0bd75!important;}
+.hostGreeting{z-index:9!important;background:#101923f5!important;border:2px solid #d8b36a!important;color:#fff0cf!important;font-weight:650!important;}
+@media(max-width:520px){.elevatorHost{left:clamp(14%,calc(50% - 130px),25%)!important;bottom:12%!important;width:155px!important;height:290px!important}.hostGreeting{left:86%!important;width:clamp(120px,35vw,145px)!important;}}
 </style>
 </head>
 <body>
