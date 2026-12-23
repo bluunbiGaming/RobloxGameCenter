@@ -275,7 +275,7 @@ addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'){e.preventDefault();
 const portalMat=[mat(0x24618a,.45,.2),mat(0x8d343c,.45,.1),mat(0x327b69,.45,.1)];
 for(let i=0;i<3;i++){const x=[-15,0,15][i];box('mode portal side',x-2.1,2,-7, .35,4, .45,brass);box('mode portal side',x+2.1,2,-7,.35,4,.45,brass);box('mode portal top',x,4,-7,4.5,.35,.45,brass);box('mode portal glow',x,1.75,-6.72,3.5,3.4,.08,portalMat[i],false);}
 // player avatar: 1.75m tall blocky human, with 0.3m shoes and realistic proportions
-const avatar=new THREE.Group();scene.add(avatar);
+const avatar=new THREE.Group();avatar.rotation.y=Math.PI;scene.add(avatar); // Start facing into the hotel, away from the screen-camera.
 function part(parent,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
 part(avatar,.46,.72,.28,blue,0,1.05,0);part(avatar,.14,.18,.16,skin,0,1.49,0);part(avatar,.42,.43,.4,skin,0,1.79,0);part(avatar,.44,.12,.42,black,0,2.06,0);
 const leftArm=new THREE.Group(),rightArm=new THREE.Group(),leftLeg=new THREE.Group(),rightLeg=new THREE.Group();
@@ -342,7 +342,7 @@ function movePlayer(dt){
  dodgeCooldown=Math.max(0,dodgeCooldown-dt);
  // Keep the avatar facing the direction the camera looks, just like SquadWatch.
  // Camera yaw changes from right-thumb dragging; the body smoothly follows even while idle.
- avatarYawTarget=cameraYaw;
+ avatarYawTarget=cameraYaw+Math.PI; // Turn the avatar's face away from the camera so the view is behind the character.
  const facingDelta=Math.atan2(Math.sin(avatarYawTarget-avatar.rotation.y),Math.cos(avatarYawTarget-avatar.rotation.y));
  avatar.rotation.y+=facingDelta*(1-Math.exp(-dt*cameraTurnSmooth));
  if(inputAmount>.05){
