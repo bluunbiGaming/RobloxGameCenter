@@ -1,18 +1,22 @@
-# HOTEL: LAST FLOOR — Master Recovery Snapshot
+# HOTEL: LAST FLOOR — Master Recovery Folder
 
-**Purpose:** Restore the complete browser-game source if a later edit breaks the game or important features are lost.
+This folder is the recovery point for the hotel game.
 
-## Snapshot contents
-- Full copy of the current browser game source: [Master backup HTML](../web/recovery/HOTEL_LAST_FLOOR_MASTER_BACKUP.html)
-- Original live source file at snapshot time: `web/index.html`
-- Source blob SHA at snapshot time: `3cd97ba615d782e7a2e39a64efa7cfb0eb8bb185`
-- Backup commit: `9a2663a925dd5a4197241be573a21d1f9fb875d6`
+## Files
+- **[Full master game source backup](./HOTEL_LAST_FLOOR_MASTER_BACKUP.html)** — entire saved `web/index.html`, not a partial code snippet.
+- **[Master recovery record / feature checklist](./MASTER_RECOVERY_MANIFEST.md)** — game identity, style, lobby, elevator, controls, camera, dodges, collision, game modes, cosmetics, loft/economy/social requirements, and honest implementation notes.
 
-## Restore the game
-1. Open the master backup HTML above and copy its complete contents.
-2. In GitHub, open `web/index.html` in the `main` branch and choose Edit (pencil).
-3. Replace the entire file with the backup contents, then commit the change.
-4. Open the [browser game](https://bluunbigaming.github.io/RobloxGameCenter/) and refresh. Pages deployment and browser caching may take time; source restoration alone does not prove the live page has updated.
+## Restore the saved code
+1. Open the full master source backup and copy its entire contents.
+2. In GitHub, open `web/index.html` on the `main` branch and select Edit.
+3. Replace the entire file with the backup source and commit.
+4. Refresh the [browser game](https://bluunbigaming.github.io/RobloxGameCenter/) after Pages deploys.
 
-## Important
-This is a full-source recovery snapshot, not an automatic rollback button. It preserves the source state captured at this commit. Features planned but not present in that source are not included. Make a new dated snapshot before major risky changes so newer progress can also be recovered.
+## Snapshot details
+- Source file: `web/index.html`
+- Saved source SHA: `3cd97ba615d782e7a2e39a64efa7cfb0eb8bb185`
+- Backup file SHA: `3cd97ba615d782e7a2e39a64efa7cfb0eb8bb185`
+- Backup file size: 142728 characters
+- Full-source recovery snapshot; not an automatic rollback button.
+
+**Important:** The HTML backup restores exactly the code present in the saved source. The manifest preserves requested features and future design details too, but clearly marks that planned features may not yet be implemented or runtime-tested.
