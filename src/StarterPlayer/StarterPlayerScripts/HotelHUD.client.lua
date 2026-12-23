@@ -73,6 +73,12 @@ close.Parent = shop
 rounded(close, 9)
 close.MouseButton1Click:Connect(function() shop.Visible = false end)
 
+local toast = makeText(gui, "", UDim2.fromOffset(500, 44), UDim2.new(.5, -250, 0, 128), 18, Color3.fromRGB(255, 235, 190))
+toast.BackgroundColor3 = Color3.fromRGB(19, 28, 36)
+toast.BackgroundTransparency = .15
+toast.Visible = false
+rounded(toast, 12)
+
 local list = Instance.new("ScrollingFrame")
 list.Position = UDim2.fromOffset(14, 58)
 list.Size = UDim2.new(1, -28, 1, -72)
@@ -88,7 +94,7 @@ for index, item in ipairs(Config.Shop) do
 	row.BackgroundColor3 = Color3.fromRGB(35, 47, 56)
 	row.Parent = list
 	rounded(row, 10)
-	makeText(row, item.Name .. "\n" .. item.Description .. "  •  " .. item.Price .. " Money", UDim2.new(1, -115, 1, -8), UDim2.fromOffset(10, 4), 14)
+	makeText(row, item.Name .. "\n" .. item.Description .. "  •  $" .. item.Price, UDim2.new(1, -115, 1, -8), UDim2.fromOffset(10, 4), 14)
 	local buy = Instance.new("TextButton")
 	buy.Size = UDim2.fromOffset(90, 38)
 	buy.Position = UDim2.new(1, -100, .5, -19)
@@ -108,11 +114,6 @@ for index, item in ipairs(Config.Shop) do
 	end)
 end
 
-local toast = makeText(gui, "", UDim2.fromOffset(500, 44), UDim2.new(.5, -250, 0, 128), 18, Color3.fromRGB(255, 235, 190))
-toast.BackgroundColor3 = Color3.fromRGB(19, 28, 36)
-toast.BackgroundTransparency = .15
-toast.Visible = false
-rounded(toast, 12)
 notify.OnClientEvent:Connect(function(message)
 	if message == "SHOP_OPEN" then shop.Visible = true; return end
 	if string.sub(message, 1, 8) == "MESSAGE:" then message = string.sub(message, 9) end
