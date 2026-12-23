@@ -117,6 +117,23 @@
 .hostBody{background:linear-gradient(90deg,#080b10,#343b46 45%,#0b1017)!important;border:3px solid #e0bd75!important;}
 .hostGreeting{z-index:9!important;background:#101923f5!important;border:2px solid #d8b36a!important;color:#fff0cf!important;font-weight:650!important;}
 @media(max-width:520px){.elevatorHost{left:clamp(14%,calc(50% - 130px),25%)!important;bottom:12%!important;width:155px!important;height:290px!important}.hostGreeting{left:86%!important;width:clamp(120px,35vw,145px)!important;}}
+
+/* Elevator cabin depth, complete wall surfaces, and full-body attendant framing */
+.elevatorCabin{z-index:2!important;transform:perspective(1500px) translateZ(-240px) scale(.72)!important;transform-origin:50% 55%!important;transition:transform 1.5s cubic-bezier(.18,.72,.2,1)!important;background:linear-gradient(90deg,#111b24,#3d4851 10%,#202a33 20%,#202a33 80%,#3d4851 90%,#111b24)!important;}
+#introScreen.traveling .elevatorCabin{transform:perspective(1500px) translateZ(-70px) scale(.9)!important;}
+.cabinSide{width:19%!important;background:linear-gradient(90deg,#101820 0%,#65717a 22%,#343f48 65%,#151f28 100%)!important;box-shadow:inset 0 0 35px #0009!important;}
+.cabinMirror{left:20%!important;width:18%!important;top:14%!important;bottom:22%!important;background:linear-gradient(135deg,#7e929f,#1c3342 55%,#a2afb5)!important;}
+.cabinRail{left:20%!important;right:20%!important;bottom:23%!important;}
+.elevatorHost{left:30%!important;bottom:11%!important;width:clamp(175px,30vw,270px)!important;height:clamp(340px,61vh,500px)!important;z-index:8!important;}
+.hostGreeting{left:95%!important;top:38%!important;width:clamp(125px,21vw,210px)!important;}
+/* Simulated elevator drop, heavy landing, then doors part to reveal the hotel */
+#introScreen.falling .elevatorCabin{animation:elevatorDrop 1.15s cubic-bezier(.55,.02,.8,.25) both!important;}
+#introScreen.landing .elevatorCabin{animation:elevatorLand .65s cubic-bezier(.15,.8,.25,1) both!important;}
+#introScreen.landing{animation:landingShake .48s ease-out both;}
+@keyframes elevatorDrop{0%{transform:perspective(1500px) translateZ(-240px) scale(.72) translateY(-2vh)}70%{transform:perspective(1500px) translateZ(-240px) scale(.72) translateY(10vh)}100%{transform:perspective(1500px) translateZ(-240px) scale(.72) translateY(16vh)}}
+@keyframes elevatorLand{0%{transform:perspective(1500px) translateZ(-240px) scale(.72) translateY(16vh)}35%{transform:perspective(1500px) translateZ(-240px) scale(.72) translateY(-3vh)}65%{transform:perspective(1500px) translateZ(-240px) scale(.72) translateY(1.5vh)}100%{transform:perspective(1500px) translateZ(-240px) scale(.72) translateY(0)}}
+@keyframes landingShake{0%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}100%{transform:translateX(0)}}
+@media(max-width:520px){.elevatorHost{left:23%!important;bottom:10%!important;width:165px!important;height:315px!important}.hostGreeting{left:86%!important;width:clamp(115px,34vw,140px)!important}.cabinSide{width:17%!important}.cabinMirror{left:18%!important;width:15%!important}}
 </style>
 </head>
 <body>
@@ -556,7 +573,7 @@ requestAnimationFrame(frame);
 
 
 <script>
-(()=>{const intro=document.getElementById('introScreen'),start=document.getElementById('startElevator'),status=document.getElementById('introStatus');if(!intro||!start)return;start.addEventListener('click',()=>{start.disabled=true;intro.classList.add('arriving','traveling');status.textContent='CAMERA MOVING TO THE FRONT OF THE ELEVATOR';setTimeout(()=>{status.textContent='GROUND FLOOR • ARRIVED';intro.classList.remove('traveling');intro.classList.add('opening');},2100);setTimeout(()=>{status.textContent='WELCOME TO THE GRAND ROYAL HOTEL';intro.classList.add('dismissed');},4300);setTimeout(()=>intro.remove(),5500);});})();
+(()=>{const intro=document.getElementById('introScreen'),start=document.getElementById('startElevator'),status=document.getElementById('introStatus');if(!intro||!start)return;start.addEventListener('click',()=>{start.disabled=true;intro.classList.add('arriving','falling');status.textContent='ELEVATOR DESCENDING FAST • HOLD ON';setTimeout(()=>{intro.classList.remove('falling');intro.classList.add('landing');status.textContent='THUD! • GROUND FLOOR';},1150);setTimeout(()=>{intro.classList.remove('landing');intro.classList.add('opening');status.textContent='DOORS OPENING • GRAND ROYAL LOBBY';},1850);setTimeout(()=>{status.textContent='WELCOME TO THE GRAND ROYAL HOTEL';intro.classList.add('dismissed');},4400);setTimeout(()=>intro.remove(),5600);});})();
 </script>
 </body></html>
 +cost+'<span>'+desc+'</span>';b.addEventListener('click',()=>{if(money<cost){showToast('Not enough money yet.');return}money-=cost;moneyEl.textContent='
