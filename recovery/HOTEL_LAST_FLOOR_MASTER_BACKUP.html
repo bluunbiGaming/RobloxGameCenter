@@ -1,0 +1,1545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101923"><title>HOTEL: LAST FLOOR — Mobile Playtest</title>
+<style>
+:root{--gold:#d8b36a;--cream:#f1e7d2;--teal:#4ec6b4;--ink:#101923;--panel:#16232eea}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101923;color:var(--cream);font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}canvas{display:block;width:100vw;height:100vh;background:#16232e}#hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:env(safe-area-inset-top,10px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.brand,.pill,.panel{background:var(--panel);border:1px solid #d8b36a66;backdrop-filter:blur(10px);border-radius:14px;box-shadow:0 8px 30px #0005}.brand{padding:10px 13px}.brand strong{display:block;letter-spacing:.1em;color:var(--gold);font-size:clamp(13px,3.4vw,18px)}.brand small{font-size:11px;opacity:.8}.pill{padding:10px 12px;color:var(--gold);font-weight:800;font-size:13px}.hint{position:absolute;top:82px;left:50%;transform:translateX(-50%);background:#101923cc;border-radius:30px;padding:8px 13px;font-size:12px;white-space:nowrap;max-width:90vw;text-align:center}.bottom{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:end;gap:12px}.joystickArea{width:142px;height:142px;flex:0 0 142px;border:2px solid #d8b36a99;border-radius:50%;background:radial-gradient(circle,#304657cc,#101923dd 72%);box-shadow:inset 0 0 18px #0008,0 8px 24px #0005;position:relative;touch-action:none;pointer-events:auto;user-select:none}.joystickArea:before{content:' ';position:absolute;inset:18px;border:1px solid #d8b36a44;border-radius:50%}.joystickKnob{position:absolute;width:58px;height:58px;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #e9ca8d;background:linear-gradient(145deg,#d8b36aee,#8e6a32ee);box-shadow:0 4px 12px #0008;pointer-events:none}.joystickLabel{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:9px;letter-spacing:.12em;color:#e8d5ad99;font-weight:800}.action{border:1px solid #d8b36a88;background:#14212ddd;color:var(--cream);font-weight:800;border-radius:15px;font-size:20px;touch-action:none;user-select:none}.action:active{background:#4b6b6c}.actions{display:flex;flex-direction:column;gap:9px;pointer-events:auto}.action{font-size:12px;letter-spacing:.04em;padding:13px 15px;min-width:120px}.action.primary{background:#b88f49;color:#101923;border-color:#e9ca8d}.panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,440px);padding:20px;pointer-events:auto;text-align:center;display:none}.panel h2{color:var(--gold);margin:0 0 8px;letter-spacing:.07em}.panel p{font-size:14px;line-height:1.5;opacity:.9}.choices{display:grid;gap:9px;margin-top:14px}.choices button{border:1px solid #d8b36a77;background:#243644;color:var(--cream);border-radius:12px;padding:14px;font-weight:750;text-align:left}.choices button span{display:block;color:#b5c8c5;font-size:12px;font-weight:500;margin-top:4px}.status{position:absolute;right:12px;top:132px;background:#101923bb;border-radius:9px;padding:7px 10px;font-size:11px;color:#a6e7c8}.status.bad{color:#ff9b9b}.toast{position:absolute;bottom:145px;left:50%;transform:translateX(-50%);background:#101923ed;border:1px solid #d8b36a77;padding:10px 14px;border-radius:12px;font-size:13px;display:none;max-width:90vw;text-align:center}.foot{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:9px;opacity:.5;white-space:nowrap}@media(min-width:800px){.dpad{transform:scale(1.1);transform-origin:bottom left}.actions{flex-direction:row}.hint{top:100px}}
+
+/* SquadWatch-style third-person controls */
+#hotel3d{touch-action:none} .actions{gap:7px}.dodgeRow{display:flex;gap:7px;pointer-events:auto}.dodgeBtn{min-width:0;flex:1;padding:11px 9px;font-size:11px;border-color:#65c9d6;background:#102b38e8;color:#e9fbff}.dodgeBtn:active{background:#287c89}.ctl{width:100%;height:100%}.hint{pointer-events:none}
+@media(max-width:520px){.bottom{left:8px;right:8px;gap:7px}.dpad{grid-template-columns:44px 44px 44px;grid-template-rows:44px 44px 44px;gap:4px}.action{min-width:104px;padding:11px 9px}.dodgeBtn{font-size:10px;padding:10px 5px}}
+
+/* Elevator intro / cinematic lobby arrival */
+#introScreen{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#3b4a50 0%,#121c25 68%,#080d12 100%);color:#f4e7cb;transition:opacity 1s ease,visibility 1s ease}
+#introScreen.dismissed{opacity:0;visibility:hidden;pointer-events:none}
+/* View through the elevator doors into the same grand hotel lobby environment */
+.arrivalLobby{position:absolute;inset:0;overflow:hidden;z-index:1;background:linear-gradient(#293d4b 0%,#9aabb0 42%,#d9c7a5 43%,#8a7558 100%);opacity:0;transition:opacity .45s ease}
+.arrivalLobbyCeiling{position:absolute;top:0;left:0;right:0;height:16%;background:linear-gradient(#171f27,#51483a 70%,#d4b477);border-bottom:8px solid #b99a5d}
+.arrivalLobbyBack{position:absolute;left:12%;right:12%;top:16%;height:54%;background:linear-gradient(90deg,#233744,#405361 48%,#233744);border:4px solid #b99a5d;box-shadow:inset 0 0 35px #0008}
+.arrivalLobbySign{position:absolute;z-index:2;top:21%;left:50%;transform:translateX(-50%);width:55%;padding:10px 8px;text-align:center;background:#34251d;border:3px solid #c49b55;color:#f0d49a;font:bold clamp(13px,3vw,25px) Georgia;letter-spacing:.1em;box-shadow:0 5px 20px #0008}
+.arrivalLobbySign small{display:block;font:clamp(7px,1.3vw,12px) Georgia;letter-spacing:.18em;margin-top:5px}
+.arrivalLobbyWindows{position:absolute;top:35%;left:16%;right:16%;height:30%;display:flex;gap:2%;justify-content:space-around}
+.arrivalLobbyWindows i{flex:1;border:4px solid #b99a5d;background:linear-gradient(145deg,#a6c1ca,#354e60 55%,#8c9da5);box-shadow:inset 0 0 18px #0008}
+.arrivalLobbyReception{position:absolute;z-index:2;top:52%;left:50%;transform:translateX(-50%);width:42%;height:16%;background:linear-gradient(#d5b574,#60462b);border:4px solid #b99a5d;box-shadow:0 12px 25px #0008;text-align:center;padding-top:5%;color:#18212a;font:bold clamp(12px,2.5vw,22px) Georgia}
+.arrivalLobbyReception small{display:block;font:clamp(6px,1vw,10px) system-ui;letter-spacing:.12em;margin-top:6px}
+.arrivalLobbyPillar{position:absolute;top:15%;height:59%;width:9%;background:linear-gradient(90deg,#574936,#e0cba3 35%,#f0e1c4 55%,#806947);border:3px solid #b99a5d;box-shadow:0 0 18px #0005}
+.pillarLeft{left:4%}.pillarRight{right:4%}
+.arrivalLobbyChandelier{position:absolute;top:15%;left:50%;width:30%;height:4%;transform:translateX(-50%);border:5px solid #c9a86a;border-radius:50%;box-shadow:0 12px 20px #ffdf9b55}
+.arrivalLobbySofa{position:absolute;bottom:23%;width:20%;height:12%;background:linear-gradient(#405b6c,#1b2b36);border:4px solid #b99a5d;border-radius:15px 15px 4px 4px;box-shadow:0 12px 20px #0006}
+.sofaLeft{left:15%}.sofaRight{right:15%}
+.arrivalLobbyFloor{position:absolute;bottom:0;left:0;right:0;height:29%;background:repeating-linear-gradient(90deg,#d7c6a7 0 8%,#b5a181 8.2% 8.5%),repeating-linear-gradient(0deg,#d7c6a7 0 20%,#b5a181 20.2% 20.5%);border-top:5px solid #b99a5d}
+#introScreen.opening .arrivalLobby{opacity:1}
+#introScreen.opening .elevatorCabin{background:transparent}
+.introGlow{position:absolute;width:70vw;height:70vw;max-width:650px;max-height:650px;border-radius:50%;background:#d4aa5a12;filter:blur(25px)}
+.elevatorCabin{position:absolute;inset:0;width:100vw;height:100dvh;border:0;box-shadow:none;background:linear-gradient(90deg,#151e27 0%,#6b747b 7%,#303a43 12%,#252f38 18%,#252f38 82%,#303a43 88%,#6b747b 93%,#151e27 100%);overflow:hidden}
+.cabinSide{position:absolute;top:0;bottom:0;width:12%;background:linear-gradient(90deg,#18232c,#737b80 35%,#3c464e 75%,#1b252e);border-right:3px solid #b99a5d;border-left:3px solid #b99a5d}
+.cabinSide.left{left:0}.cabinSide.right{right:0}
+.cabinMirror{position:absolute;top:15%;bottom:19%;left:13%;width:16%;border:5px solid #b99a5d;background:linear-gradient(135deg,#788b98,#253a49 55%,#89959b);box-shadow:inset 0 0 25px #0008}
+.cabinRail{position:absolute;left:13%;right:13%;bottom:22%;height:2.4%;border:3px solid #b99a5d;border-radius:8px;background:linear-gradient(#c8cfd1,#59646a);box-shadow:0 5px 12px #0008}
+.cabinCeiling{height:12%;background:linear-gradient(#e0c58b,#887044);border-bottom:8px solid #241d16}
+.cabinFloor{height:20%;background:repeating-linear-gradient(90deg,#302a24 0 48px,#554737 49px 52px);border-top:6px solid #b99a5d}
+.elevatorDoors{inset:12% 29% 20%;border:5px solid #b99a5d;box-shadow:0 0 0 7px #1b252e,0 0 28px #0009}
+.elevatorDoor{background:linear-gradient(90deg,#1b252e,#77818a 18%,#424c55 50%,#59656d 82%,#1b252e);border:3px solid #b99a5d}
+.doorSeam{top:12%;bottom:20%;left:50%}
+.elevatorPanel{right:16%;top:30%;width:clamp(70px,10vw,110px);height:clamp(180px,34vh,290px);border:3px solid #c9a86a;background:linear-gradient(#17232c,#080e13);display:flex;flex-direction:column;justify-content:space-around;align-items:center;padding:10px;font-size:clamp(15px,2vw,23px)}
+.floorDisplay{font-size:clamp(28px,5vw,48px);font-weight:900;color:#ffdb82;text-shadow:0 0 15px #ffc75c;letter-spacing:.1em}
+.floorLabel{font-size:10px;letter-spacing:.15em;color:#9bb2c5}
+.elevatorButtons{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:100%}
+.elevatorButtons span{display:grid;place-items:center;aspect-ratio:1;border:1px solid #d7b36e;border-radius:50%;background:radial-gradient(circle,#56616a,#101923);color:#f8e5b7;font-size:12px;box-shadow:inset 0 0 6px #000}
+.elevatorButtons span.active{background:#e4bf70;color:#17212a;box-shadow:0 0 12px #ffd77c}
+.elevatorAlarm{width:100%;padding:6px 2px;border:1px solid #b99a5d;color:#e8c77f;font-size:9px;letter-spacing:.12em;text-align:center}
+.introCopy{top:6%;padding:0 12px}.introCopy .eyebrow{font-size:clamp(9px,1.4vw,12px)}.introCopy h1{font-size:clamp(23px,5vw,46px);margin:7px 0}.introCopy p{font-size:clamp(9px,1.5vw,12px)}
+#startElevator{bottom:8%;padding:15px 30px}
+#introStatus{bottom:3%}
+@media(max-width:520px){.elevatorDoors{inset:12% 28% 20%}.elevatorPanel{right:14%;top:29%;width:65px;height:210px;padding:7px}.elevatorButtons{gap:4px}.elevatorButtons span{font-size:10px}.cabinMirror{left:14%;width:12%}.cabinRail{left:14%;right:14%;bottom:22%}}
+@media(max-height:620px){.introCopy{top:4%}#startElevator{bottom:7%}.elevatorPanel{height:155px;top:28%}}
+.cabinCeiling{position:absolute;top:0;left:0;right:0;height:12%;background:linear-gradient(#d4b477,#7e633b);border-bottom:5px solid #241d16}
+.cabinFloor{position:absolute;bottom:0;left:0;right:0;height:13%;background:repeating-linear-gradient(90deg,#302a24 0 38px,#443a2e 39px 40px);border-top:5px solid #b99a5d}
+.elevatorDoors{position:absolute;inset:12% 0 13%;display:flex;perspective:800px;z-index:3}
+.elevatorDoor{width:50%;height:100%;background:linear-gradient(90deg,#1b252e,#68747c 18%,#343e46 50%,#59656d 82%,#1b252e);border:2px solid #b99a5d;box-shadow:inset 0 0 35px #0008;transition:transform 2.2s cubic-bezier(.2,.75,.15,1)}
+.elevatorDoor.left{border-right:2px solid #c6a56a}.elevatorDoor.right{border-left:2px solid #c6a56a}
+#introScreen.opening .elevatorDoor.left{transform:translateX(-102%)}#introScreen.opening .elevatorDoor.right{transform:translateX(102%)}
+/* Start button triggers a cinematic camera push from the back of the elevator toward its front. */
+.elevatorCabin{transform:perspective(1200px) translateZ(-150px) scale(.86);transform-origin:50% 55%;transition:transform 2s cubic-bezier(.18,.72,.2,1)}
+#introScreen.traveling .elevatorCabin{transform:perspective(1200px) translateZ(70px) scale(1.08)}
+#introScreen.traveling .introCopy,#introScreen.traveling #startElevator{opacity:0;transition:opacity .5s ease;pointer-events:none}
+#introScreen.traveling .cabinMirror{filter:brightness(1.25)}
+#introScreen.traveling .cabinRail{box-shadow:0 5px 22px #d8b36a66,0 5px 12px #0008}
+.doorSeam{position:absolute;left:50%;top:12%;bottom:13%;width:4px;background:#d7b36e;z-index:4;box-shadow:0 0 14px #e4c37c}
+.elevatorPanel{position:absolute;right:7%;top:22%;width:34px;height:90px;border:2px solid #c9a86a;background:#101a23;z-index:5;display:grid;place-items:center;color:#f4dca9;font-size:11px;box-shadow:0 0 12px #000}
+.introCopy{position:absolute;z-index:8;top:20%;left:0;right:0;text-align:center;padding:0 18px;text-shadow:0 3px 18px #000}
+.introCopy .eyebrow{font-size:11px;letter-spacing:.36em;color:#d6b574;font-weight:800}.introCopy h1{font-family:Georgia,serif;font-size:clamp(29px,7vw,52px);letter-spacing:.12em;margin:13px 0 8px;color:#f5e7c9}.introCopy p{font-size:12px;letter-spacing:.18em;color:#c4cbd0}
+#startElevator{position:absolute;z-index:9;bottom:21%;left:50%;transform:translateX(-50%);padding:16px 42px;border:1px solid #e8ce91;border-radius:3px;background:linear-gradient(135deg,#d6b574,#94703b);color:#111b22;font-size:13px;font-weight:900;letter-spacing:.22em;box-shadow:0 7px 30px #0008;cursor:pointer;white-space:nowrap}
+#introStatus{position:absolute;z-index:9;bottom:15%;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.16em;color:#f0d7a3;opacity:0;transition:opacity .3s}#introScreen.arriving #introStatus{opacity:1}#introScreen.arriving #startElevator{opacity:0;pointer-events:none}
+/* Khloe, the stylish Grand Royal hotel receptionist, appears on the elevator intro screen */
+.elevatorHost{position:absolute;z-index:6;left:35%;bottom:13%;width:clamp(115px,22vw,230px);height:clamp(250px,48vh,430px);filter:drop-shadow(0 12px 15px #0008);pointer-events:none}
+.hostHair{position:absolute;left:23%;top:3%;width:56%;height:23%;border-radius:48% 48% 35% 35%;background:radial-gradient(circle at 25% 30%,#242020 0 15%,#100e10 40%,#050506 78%);box-shadow:-12px 8px 0 -2px #090809,12px 8px 0 -2px #090809}
+.hostHead{position:absolute;left:31%;top:8%;width:39%;height:19%;border-radius:44% 44% 47% 47%;background:linear-gradient(100deg,#4b261b,#75402d 45%,#482318);border:1px solid #3b2018}
+.hostEyes{position:absolute;top:42%;left:18%;right:18%;height:3px;background:linear-gradient(90deg,#17100e 0 22%,transparent 22% 58%,#17100e 58%);border-radius:3px}
+.hostSmile{position:absolute;left:38%;top:66%;width:25%;height:7%;border-bottom:2px solid #e8b6a3;border-radius:0 0 50% 50%}
+.hostNeck{position:absolute;left:44%;top:24%;width:13%;height:7%;background:#603322}
+.hostBody{position:absolute;left:20%;top:29%;width:60%;height:43%;border-radius:22% 22% 8% 8%;background:linear-gradient(90deg,#10141a,#262c34 45%,#12161c);border:2px solid #b99a5d;clip-path:polygon(20% 0,80% 0,100% 22%,88% 100%,12% 100%,0 22%)}
+.hostShirt{position:absolute;left:35%;top:0;width:30%;height:52%;background:#f1e9dc;clip-path:polygon(0 0,100% 0,55% 100%,45% 100%)}
+.hostScarf{position:absolute;left:43%;top:0;width:14%;height:60%;background:linear-gradient(#d8b36a,#8d6835);clip-path:polygon(0 0,100% 0,70% 100%,30% 100%)}
+.hostBadge{position:absolute;right:12%;top:35%;padding:2px 5px;background:#d8b36a;color:#171c22;font:bold 8px system-ui;border-radius:2px}
+.hostArm{position:absolute;top:34%;width:16%;height:35%;background:linear-gradient(90deg,#171b21,#2b3038);border:2px solid #b99a5d;border-radius:12px;transform-origin:top center}
+.hostArmLeft{left:15%;transform:rotate(12deg)}.hostArmRight{right:15%;transform:rotate(-22deg)}
+.hostLeg{position:absolute;top:69%;width:24%;height:25%;background:linear-gradient(90deg,#10141a,#292e35);border:1px solid #b99a5d;border-radius:5px}
+.hostLegLeft{left:27%}.hostLegRight{right:27%}
+.hostShoes{position:absolute;bottom:0;left:22%;width:60%;height:7%;background:linear-gradient(#17191c,#050607);border-radius:50%}
+.hostGreeting{position:absolute;left:100%;top:43%;width:clamp(135px,25vw,245px);padding:10px 13px;border:1px solid #d8b36a88;border-radius:12px;background:#101923dd;color:#f3e4c4;font:clamp(10px,1.5vw,13px)/1.5 system-ui;text-align:left;box-shadow:0 8px 22px #0005}
+#introScreen.traveling .elevatorHost{transform:translateY(-5px) scale(1.04);transition:transform 2s ease}
+@media(max-width:520px){.elevatorHost{left:25%;bottom:13%;width:145px;height:270px}.hostGreeting{left:88%;top:46%;width:125px;padding:8px;font-size:10px}.introCopy{top:9%}}
+@media(max-height:620px){.elevatorHost{height:220px;bottom:12%}.hostGreeting{top:40%}}
+@media(max-width:360px){.hostGreeting{left:78%;width:115px}.elevatorHost{left:22%}}
+@media(max-height:620px){.introCopy{top:14%}#startElevator{bottom:17%}.elevatorCabin{height:88vh}}
+
+/* Elevator intro typography/layout clarity pass: keep all labels and floor buttons readable on mobile. */
+.elevatorPanel{z-index:7!important;right:clamp(8px,5.5vw,34px)!important;top:24%!important;width:clamp(86px,15vw,132px)!important;height:auto!important;min-height:clamp(220px,38vh,310px)!important;padding:9px 7px!important;display:flex!important;flex-direction:column!important;gap:8px!important;justify-content:space-evenly!important;align-items:stretch!important;text-align:center!important;overflow:visible!important;font-size:clamp(10px,2.2vw,14px)!important;line-height:1.15!important;}
+.elevatorPanel .floorLabel{display:block!important;font-size:clamp(8px,1.7vw,11px)!important;line-height:1.25!important;letter-spacing:.06em!important;white-space:normal!important;overflow-wrap:anywhere!important;}
+.elevatorPanel .floorDisplay{display:block!important;font-size:clamp(25px,5vw,39px)!important;line-height:1.1!important;margin:1px 0!important;}
+.elevatorPanel .elevatorButtons{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;width:100%!important;}
+.elevatorPanel .elevatorButtons span{min-width:0!important;width:100%!important;aspect-ratio:1!important;font-size:clamp(10px,2vw,14px)!important;line-height:1!important;display:grid!important;place-items:center!important;overflow:visible!important;}
+.elevatorPanel .elevatorAlarm{font-size:clamp(7px,1.35vw,9px)!important;line-height:1.25!important;letter-spacing:.04em!important;white-space:normal!important;overflow-wrap:anywhere!important;padding:5px 2px!important;}
+.introCopy{z-index:10!important;max-width:100vw!important;padding-inline:12px!important;}
+.introCopy .eyebrow,.introCopy p{line-height:1.45!important;white-space:normal!important;overflow-wrap:anywhere!important;}
+.introCopy h1{line-height:1.12!important;overflow-wrap:anywhere!important;}
+#startElevator{z-index:11!important;max-width:90vw!important;white-space:normal!important;text-align:center!important;line-height:1.25!important;padding:14px clamp(18px,5vw,42px)!important;}
+@media(max-width:520px){.elevatorPanel{right:7px!important;top:25%!important;width:76px!important;min-height:205px!important;padding:6px 4px!important;gap:6px!important;}.elevatorPanel .elevatorButtons{gap:3px!important;}.elevatorPanel .elevatorButtons span{font-size:10px!important;}.elevatorPanel .floorLabel{font-size:8px!important;letter-spacing:0!important;}.elevatorPanel .floorDisplay{font-size:27px!important;}.elevatorPanel .elevatorAlarm{font-size:7px!important;}.introCopy{top:7%!important;}.introCopy h1{font-size:clamp(22px,6vw,36px)!important;letter-spacing:.07em!important;}}
+@media(max-height:620px){.elevatorPanel{top:23%!important;min-height:170px!important;gap:4px!important;}.introCopy{top:5%!important;}}
+
+/* Make elevator attendant unmistakable and layer her above the cabin doors/lobby reveal. */
+.elevatorCabin{z-index:2!important;}
+.arrivalLobby{z-index:1!important;}
+.elevatorHost{z-index:8!important;left:clamp(18%,calc(50% - 155px),35%)!important;bottom:12%!important;width:clamp(150px,29vw,260px)!important;height:clamp(290px,54vh,460px)!important;opacity:1!important;visibility:visible!important;filter:drop-shadow(0 0 8px #d8b36a66) drop-shadow(0 14px 18px #000b)!important;}
+.hostHead{background:linear-gradient(100deg,#6d3928,#a35e43 45%,#60301f)!important;}
+.hostBody{background:linear-gradient(90deg,#080b10,#343b46 45%,#0b1017)!important;border:3px solid #e0bd75!important;}
+.hostGreeting{z-index:9!important;background:#101923f5!important;border:2px solid #d8b36a!important;color:#fff0cf!important;font-weight:650!important;}
+@media(max-width:520px){.elevatorHost{left:clamp(14%,calc(50% - 130px),25%)!important;bottom:12%!important;width:155px!important;height:290px!important}.hostGreeting{left:86%!important;width:clamp(120px,35vw,145px)!important;}}
+
+/* Elevator cabin depth, complete wall surfaces, and full-body attendant framing */
+.elevatorCabin{z-index:2!important;transform:perspective(1500px) translateZ(-240px) scale(.72)!important;transform-origin:50% 55%!important;transition:transform 1.5s cubic-bezier(.18,.72,.2,1)!important;background:linear-gradient(90deg,#111b24,#3d4851 10%,#202a33 20%,#202a33 80%,#3d4851 90%,#111b24)!important;}
+#introScreen.traveling .elevatorCabin{transform:perspective(1500px) translateZ(-70px) scale(.9)!important;}
+.cabinSide{width:19%!important;background:linear-gradient(90deg,#101820 0%,#65717a 22%,#343f48 65%,#151f28 100%)!important;box-shadow:inset 0 0 35px #0009!important;}
+.cabinMirror{left:20%!important;width:18%!important;top:14%!important;bottom:22%!important;background:linear-gradient(135deg,#7e929f,#1c3342 55%,#a2afb5)!important;}
+.cabinRail{left:20%!important;right:20%!important;bottom:23%!important;}
+.elevatorHost{left:30%!important;bottom:11%!important;width:clamp(175px,30vw,270px)!important;height:clamp(340px,61vh,500px)!important;z-index:8!important;}
+.hostGreeting{left:95%!important;top:38%!important;width:clamp(125px,21vw,210px)!important;}
+/* Simulated elevator drop, heavy landing, then doors part to reveal the hotel */
+#introScreen.falling .elevatorCabin{animation:elevatorDrop 1.15s cubic-bezier(.55,.02,.8,.25) both!important;}
+#introScreen.landing .elevatorCabin{animation:elevatorLand .65s cubic-bezier(.15,.8,.25,1) both!important;}
+#introScreen.landing{animation:landingShake .48s ease-out both;}
+@keyframes elevatorDrop{0%{transform:perspective(1500px) translateZ(-240px) scale(.72) translateY(-2vh)}70%{transform:perspective(1500px) translateZ(-240px) scale(.72) translateY(10vh)}100%{transform:perspective(1500px) translateZ(-240px) scale(.72) translateY(16vh)}}
+@keyframes elevatorLand{0%{transform:perspective(1500px) translateZ(-240px) scale(.72) translateY(16vh)}35%{transform:perspective(1500px) translateZ(-240px) scale(.72) translateY(-3vh)}65%{transform:perspective(1500px) translateZ(-240px) scale(.72) translateY(1.5vh)}100%{transform:perspective(1500px) translateZ(-240px) scale(.72) translateY(0)}}
+@keyframes landingShake{0%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}100%{transform:translateX(0)}}
+@media(max-width:520px){.elevatorHost{left:23%!important;bottom:10%!important;width:165px!important;height:315px!important}.hostGreeting{left:86%!important;width:clamp(115px,34vw,140px)!important}.cabinSide{width:17%!important}.cabinMirror{left:18%!important;width:15%!important}}
+
+/* Khloe's elevator attendant uniform: unmistakable ruby-red shirt */
+.elevatorHost .hostBody{background:linear-gradient(90deg,#680d18 0%,#b52232 42%,#8b1423 72%,#520a14 100%)!important;border:3px solid #e0bd75!important;box-shadow:inset 0 0 16px #ff637033,0 5px 12px #0008!important;}
+.elevatorHost .hostShirt{background:linear-gradient(90deg,#9b1727,#ed3c4d 50%,#a91d2e)!important;}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Hotel Last Floor game canvas"></canvas>
+
+<div id="introScreen" aria-label="Full-screen realistic elevator interior start screen">
+ <div class="introGlow"></div><div class="arrivalLobby" aria-hidden="true">
+  <div class="arrivalLobbyCeiling"></div><div class="arrivalLobbyBack"></div>
+  <div class="arrivalLobbySign">THE GRAND ROYAL <small>HOTEL • EST. 1928</small></div>
+  <div class="arrivalLobbyWindows"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="arrivalLobbyReception"><div>RECEPTION</div><small>WELCOME TO THE GRAND ROYAL</small></div>
+  <div class="arrivalLobbyPillar pillarLeft"></div><div class="arrivalLobbyPillar pillarRight"></div>
+  <div class="arrivalLobbyChandelier"></div><div class="arrivalLobbySofa sofaLeft"></div><div class="arrivalLobbySofa sofaRight"></div>
+  <div class="arrivalLobbyFloor"></div>
+ </div><div class="elevatorCabin">
+  <div class="cabinCeiling"></div><div class="cabinFloor"></div>
+  <div class="cabinSide left"></div><div class="cabinSide right"></div>
+  <div class="cabinMirror"></div><div class="cabinRail"></div>
+  <div class="elevatorPanel"><div class="floorLabel">CURRENT FLOOR</div><div class="floorDisplay">01</div><div class="floorLabel">GROUND</div><div class="elevatorButtons"><span>G</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div><div class="elevatorAlarm">DOOR OPEN ◀ ▶ DOOR CLOSE</div></div>
+  <div class="elevatorDoors"><div class="elevatorDoor left"></div><div class="elevatorDoor right"></div></div><div class="doorSeam"></div>
+  <div class="elevatorHost" aria-label="Khloe, stylish hotel receptionist from the lobby">
+   <div class="hostHair"></div><div class="hostHead"><div class="hostEyes"></div><div class="hostSmile"></div></div>
+   <div class="hostNeck"></div><div class="hostBody"><div class="hostShirt"></div><div class="hostScarf"></div><div class="hostBadge">KHLOE</div></div>
+   <div class="hostArm hostArmLeft"></div><div class="hostArm hostArmRight"></div>
+   <div class="hostLeg hostLegLeft"></div><div class="hostLeg hostLegRight"></div><div class="hostShoes"></div>
+   <div class="hostGreeting">“Welcome to the Grand Royal!<br/>I’m Khloe, your receptionist.”</div>
+  </div>
+ </div>
+ <div class="introCopy"><div class="eyebrow">WELCOME ABOARD • GRAND ROYAL</div><h1>HOTEL: LAST FLOOR</h1><p>LUXURY • SURVIVAL • SOCIAL</p></div>
+ <button id="startElevator">START ELEVATOR</button><div id="introStatus">ELEVATOR DESCENDING • PLEASE STAND BY</div>
+</div>
+<div id="hud">
+<div class="top"><div class="brand"><strong>HOTEL: LAST FLOOR</strong><small>LUXURY • SURVIVAL • SOCIAL</small></div><div class="pill" id="money">$250</div></div>
+<div class="hint" id="hint">Explore the grand lobby • Walk with the controls</div>
+<div class="status" id="checks">COLLISION CHECKS: RUNNING</div>
+<div class="bottom"><div class="joystickArea" id="joystickArea" aria-label="Movement joystick"><div class="joystickKnob" id="joystickKnob"></div><div class="joystickLabel">MOVE</div></div><div class="actions"><div class="dodgeRow"><button class="action dodgeBtn" id="dodgeLeft">DODGE ◀</button><button class="action dodgeBtn" id="dodgeRight">DODGE ▶</button></div><button class="action" id="interact">INTERACT</button><button class="action primary" id="shopBtn">HOTEL BOUTIQUE</button></div></div>
+<div class="panel" id="menu"><h2>HOTEL CHECK-IN</h2><p>Choose a game experience. This mobile browser build is a local playtest; multiplayer and account cloud saves will be added later.</p><div class="choices"><button data-mode="top">TOP FLOOR <span>Survival arena • 30 players enter, one winner</span></button><button data-mode="doom">DOOM HALLWAY <span>Trap course • 20 race, 3 win</span></button><button data-mode="home">JUST WANNA GO HOME <span>Solo mini quest • Find the exit</span></button><button data-mode="lobby">RETURN TO LOBBY <span>Back to the hotel hub</span></button></div></div>
+<div class="panel" id="shop"><h2>HOTEL BOUTIQUE</h2><p>Spend your playtest money on luxury upgrades.</p><div class="choices" id="shopItems"></div><button class="action" id="shopClose">CLOSE</button></div>
+<div class="toast" id="toast"></div><div class="foot">MOBILE PLAYTEST • WALLS HAVE SOLID COLLISION • PROTOTYPE VERSION</div>
+</div>
+<script>
+(()=>{'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),hint=document.getElementById('hint'),moneyEl=document.getElementById('money'),checks=document.getElementById('checks'),menu=document.getElementById('menu'),shop=document.getElementById('shop'),toastEl=document.getElementById('toast');
+let W=0,H=0,scale=1,money=250,mode='lobby',toastTimer=0,roundTime=0,won=false;
+const player={x:0,y:0,r:12,speed:190,face:'down'};
+const keys={up:false,down:false,left:false,right:false};
+let world={w:1000,h:700,walls:[],decor:[],portals:[]};
+const shopItems=[['Velvet Sofa',80,'A plush apartment centerpiece.'],['Gold Floor Lamp',55,'Warm luxury lighting.'],['Crystal Coffee Table',70,'A shiny lobby-inspired piece.'],['Loft Upgrade',150,'Future loft expansion unlock.']];
+const dodgeWindColors=[["Neon Rift",3535615],["Plasma Vortex",16722902],["Quantum Lime",12058368],["Nova Inferno",16730648],["Cyber Glacier",9305343],["Void Orchid",10178047],["Hypernova Gold",16766464],["Toxic Pulse",3800852],["Starship Scarlet",16717636],["Cosmic Cobalt",1461247],["Phantom Mint",6160335],["Solar Flare",16743168],["Dreamwave Pink",16741089],["Blacklight Blue",5964031],["Meteor Silver",14283007],["Abyssal Teal",55733],["Crystal Overdrive",15728639],["Radiant Magma",16724048],["Electric Tangerine",16753951],["Spectral Indigo",6835199],["Laser Lemon",16056123],["Ghostfire",11730932],["Stardust Rose",16751307],["Turbo Amethyst",12583167],["Dark Matter Red",9371679]];
+function resize(){W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*devicePixelRatio);canvas.height=Math.floor(H*devicePixelRatio);ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);scale=Math.min(W/1000,H/700);buildWorld()}
+function buildWorld(){
+ world={w:1000,h:700,walls:[],decor:[],portals:[]};
+ const wall=(x,y,w,h)=>world.walls.push({x,y,w,h});
+ if(mode==='lobby'){
+ wall(0,0,1000,28);wall(0,672,1000,28);wall(0,0,28,700);wall(972,0,28,700);
+ // interior partitions and pillars — all solid
+ wall(180,110,20,170);wall(180,280,220,20);wall(800,110,20,190);wall(600,280,220,20);
+ for(const x of [130,300,500,700,870])for(const y of [100,580])wall(x,y,26,26);
+ world.portals=[{x:270,y:480,w:120,h:60,name:'TOP FLOOR',type:'top',c:'#c8a05b'},{x:440,y:480,w:120,h:60,name:'DOOM HALL',type:'doom',c:'#db5360'},{x:610,y:480,w:120,h:60,name:'GO HOME',type:'home',c:'#55b9ad'}];
+ player.x=500;player.y=370;hint.textContent='Explore the grand lobby • Portals are at the bottom of the hall';
+ }else{
+ wall(0,0,1000,28);wall(0,672,1000,28);wall(0,0,28,700);wall(972,0,28,700);
+ if(mode==='doom'){for(let x=160;x<850;x+=170){wall(x,170,28,150);wall(x+65,390,28,160)}hint.textContent='DOOM HALLWAY • dodge the barriers and reach the glowing finish';}
+ if(mode==='top'){for(let x=200;x<800;x+=150)wall(x,160,26,360);hint.textContent='TOP FLOOR • weave through the columns and reach the gold exit';}
+ if(mode==='home'){wall(170,160,26,400);wall(170,160,500,26);wall(650,160,26,240);wall(350,430,326,26);hint.textContent='JUST WANNA GO HOME • find your way around the room to the exit';}
+ world.portals=[{x:850,y:300,w:75,h:100,name:'EXIT',type:'exit',c:'#e5c36d'}];player.x=80;player.y=350;
+ }
+}
+function rectHit(x,y,r,b){return x+r>b.x&&x-r<b.x+b.w&&y+r>b.y&&y-r<b.y+b.h}
+function blocked(x,y){return world.walls.some(b=>rectHit(x,y,player.r,b))}
+// Regression check: verify boundary and an interior wall block movement
+function runCollisionTests(){const oldX=player.x,oldY=player.y;player.x=14;player.y=350;const boundary=blocked(player.x,player.y);const solid=world.walls.find(b=>b.w>8&&b.h>8&&b.x>28&&b.y>28&&b.x+b.w<972&&b.y+b.h<672);let interior=false;if(solid){player.x=solid.x+solid.w/2;player.y=solid.y+solid.h/2;interior=blocked(player.x,player.y)}player.x=oldX;player.y=oldY;const pass=boundary&&interior;checks.textContent=pass?'COLLISION TESTS: PASS':'COLLISION TESTS: FAIL';checks.className='status'+(pass?'':' bad');return pass}
+function move(dx,dy){if(Math.abs(dx)>Math.abs(dy))player.face=dx<0?'left':'right';else if(dy!==0)player.face=dy<0?'up':'down';let nx=player.x+dx;if(!blocked(nx,player.y))player.x=nx;let ny=player.y+dy;if(!blocked(player.x,ny))player.y=ny;player.x=Math.max(player.r+28,Math.min(world.w-player.r-28,player.x));player.y=Math.max(player.r+28,Math.min(world.h-player.r-28,player.y))}
+function showToast(t){toastEl.textContent=t;toastEl.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.style.display='none',2400)}
+function nearby(){return world.portals.find(p=>player.x>p.x-45&&player.x<p.x+p.w+45&&player.y>p.y-45&&player.y<p.y+p.h+45)}
+function draw(){
+ ctx.clearRect(0,0,W,H);ctx.save();ctx.translate((W-world.w*scale)/2,(H-world.h*scale)/2);ctx.scale(scale,scale);
+ const grad=ctx.createLinearGradient(0,0,0,700);grad.addColorStop(0,'#263b48');grad.addColorStop(1,'#14232d');ctx.fillStyle=grad;ctx.fillRect(0,0,1000,700);
+ // gold floor inlay, tile grid
+ ctx.strokeStyle='#c7a15b25';ctx.lineWidth=1;for(let x=40;x<1000;x+=80){ctx.beginPath();ctx.moveTo(x,30);ctx.lineTo(x,670);ctx.stroke()}for(let y=40;y<700;y+=80){ctx.beginPath();ctx.moveTo(30,y);ctx.lineTo(970,y);ctx.stroke()}
+ if(mode==='lobby'){ctx.fillStyle='#e7d8b8';ctx.fillRect(28,28,944,644);ctx.fillStyle='#203945';ctx.fillRect(28,28,944,72);ctx.fillStyle='#d8b36a';ctx.font='bold 30px Georgia';ctx.textAlign='center';ctx.fillText('THE GRAND ROYAL HOTEL',500,74);ctx.fillStyle='#d8b36a';ctx.fillRect(390,115,220,20);ctx.fillStyle='#2c3d47';ctx.fillRect(390,135,220,170);ctx.fillStyle='#d8b36a';ctx.font='bold 20px system-ui';ctx.fillText('HOTEL BOUTIQUE',500,210);ctx.fillStyle='#f3e8d2';ctx.font='14px system-ui';ctx.fillText('SHOP • STYLE • LOFT',500,240);
+ for(const p of world.portals){ctx.shadowColor=p.c;ctx.shadowBlur=16;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.w,p.h);ctx.shadowBlur=0;ctx.fillStyle='#15232c';ctx.font='bold 13px system-ui';ctx.fillText(p.name,p.x+p.w/2,p.y+p.h/2+5)}
+ }else{ctx.fillStyle='#1a2b37';ctx.fillRect(28,28,944,644);world.portals.forEach(p=>{ctx.shadowColor=p.c;ctx.shadowBlur=24;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.w,p.h);ctx.shadowBlur=0;ctx.fillStyle='#10202a';ctx.font='bold 17px system-ui';ctx.fillText(p.name,p.x+p.w/2,p.y+p.h/2+6)});}
+ // Walls have visible depth and are the same rectangles used by collision
+ world.walls.forEach(b=>{ctx.fillStyle='#101922';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle='#d8b36a';ctx.fillRect(b.x,b.y,b.w,4);ctx.strokeStyle='#526773';ctx.strokeRect(b.x,b.y,b.w,b.h)});
+ // Roblox-inspired block avatar: shaded cuboid parts, face, outfit and soft ground shadow.
+ ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(player.x,player.y+17,20,9,0,0,Math.PI*2);ctx.fill();
+ ctx.save();ctx.translate(player.x,player.y);ctx.rotate(({down:0,up:Math.PI,left:-Math.PI/2,right:Math.PI/2})[player.face]||0);
+ const cube=(x,y,w,h,depth,front,side,top)=>{
+   ctx.fillStyle=front;ctx.fillRect(x,y,w,h);
+   ctx.fillStyle=side;ctx.beginPath();ctx.moveTo(x+w,y);ctx.lineTo(x+w+depth,y-depth*.55);ctx.lineTo(x+w+depth,y+h-depth*.55);ctx.lineTo(x+w,y+h);ctx.closePath();ctx.fill();
+   ctx.fillStyle=top;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+depth,y-depth*.55);ctx.lineTo(x+w+depth,y-depth*.55);ctx.lineTo(x+w,y);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='#07111b88';ctx.lineWidth=1;ctx.strokeRect(x,y,w,h);
+ };
+ // legs and sneakers
+ cube(-10,8,8,16,4,'#26364d','#172438','#405575');
+ cube(2,8,8,16,4,'#26364d','#172438','#405575');
+ cube(-11,21,10,5,3,'#e9f2ff','#9db5cc','#ffffff');
+ cube(1,21,10,5,3,'#e9f2ff','#9db5cc','#ffffff');
+ // arms behind the torso
+ cube(-18,-10,7,20,3,'#36a9e8','#1775b6','#75d0ff');
+ cube(11,-10,7,20,3,'#36a9e8','#1775b6','#75d0ff');
+ // torso / jacket with bright BLUUNBI blue trim
+ cube(-11,-12,22,23,5,'#167fc0','#0c4f83','#39b5f5');
+ ctx.fillStyle='#a9e7ff';ctx.fillRect(-2,-10,4,18);
+ ctx.fillStyle='#e7f5ff';ctx.fillRect(-1,-5,2,2);ctx.fillRect(-1,1,2,2);
+ // neck and square head
+ cube(-4,-18,8,7,2,'#d99a70','#a96b4e','#f2bd91');
+ cube(-9,-34,18,16,4,'#e7ad82','#b87558','#ffd0a7');
+ // hair cap and side fringe
+ cube(-10,-36,19,6,4,'#17283d','#0a1422','#304b6a');
+ ctx.fillStyle='#17283d';ctx.fillRect(-10,-31,5,7);ctx.fillRect(5,-31,5,5);
+ // face details on the front of the square head
+ ctx.fillStyle='#17283d';ctx.fillRect(-5,-27,2.5,2.5);ctx.fillRect(3,-27,2.5,2.5);
+ ctx.fillStyle='#fff';ctx.fillRect(-4.5,-27,1,1);ctx.fillRect(3.5,-27,1,1);
+ ctx.fillStyle='#9c594c';ctx.fillRect(-2,-21,4,1.5);
+ ctx.restore();
+ // player nameplate
+ ctx.save();ctx.font='bold 10px system-ui';ctx.textAlign='center';const tag='YOU';const tw=ctx.measureText(tag).width+14;
+ ctx.fillStyle='#071522dd';ctx.strokeStyle='#62baff';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(player.x-tw/2,player.y-57,tw,17,7);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#dff4ff';ctx.fillText(tag,player.x,player.y-45);ctx.restore();
+ ctx.restore();
+}
+let last=performance.now();function loop(now){const dt=Math.min((now-last)/1000,.04);last=now;if(!menu.style.display||menu.style.display==='none'){let dx=(keys.right?1:0)-(keys.left?1:0),dy=(keys.down?1:0)-(keys.up?1:0);if(dx||dy){const len=Math.hypot(dx,dy);move(dx/len*player.speed*dt,dy/len*player.speed*dt)}}draw();requestAnimationFrame(loop)}
+function openMenu(){menu.style.display='block';shop.style.display='none'}function closePanels(){menu.style.display='none';shop.style.display='none'}
+document.querySelectorAll('[data-dir]').forEach(b=>{const d=b.dataset.dir;const start=e=>{e.preventDefault();keys[d]=true};const stop=e=>{e.preventDefault();keys[d]=false};b.addEventListener('pointerdown',start);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,stop))});
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='w'||k==='arrowup')keys.up=true;if(k==='s'||k==='arrowdown')keys.down=true;if(k==='a'||k==='arrowleft')keys.left=true;if(k==='d'||k==='arrowright')keys.right=true;if(k==='e')interact()});window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='w'||k==='arrowup')keys.up=false;if(k==='s'||k==='arrowdown')keys.down=false;if(k==='a'||k==='arrowleft')keys.left=false;if(k==='d'||k==='arrowright')keys.right=false});
+function interact(){const p=nearby();if(!p){showToast('Walk closer to a portal or the Hotel Boutique.');return}if(p.type==='exit'){if(mode==='home'){money+=100;moneyEl.textContent='$'+money;showToast('Quest complete! +$100');mode='lobby';buildWorld();runCollisionTests()}else{mode='lobby';buildWorld();runCollisionTests();showToast('Back in the hotel lobby!')}return}mode=p.type;buildWorld();runCollisionTests();showToast('Entered '+p.name+' playtest!')}
+document.getElementById('interact').addEventListener('click',interact);document.getElementById('shopBtn').addEventListener('click',()=>{shop.style.display='block';menu.style.display='none'});document.getElementById('shopClose').addEventListener('click',()=>shop.style.display='none');
+shopItems.forEach(([name,cost,desc])=>{const b=document.createElement('button');b.innerHTML=name+' — 
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.mode;closePanels();if(m==='lobby'){mode='lobby';buildWorld()}else{mode=m;buildWorld()}runCollisionTests();showToast(m==='lobby'?'Checked in to the lobby.':'Loaded '+m.toUpperCase()+' challenge!')}));
+canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0){const x=(e.clientX-(W-world.w*scale)/2)/scale,y=(e.clientY-(H-world.h*scale)/2)/scale;player.x=x;player.y=y;if(blocked(x,y)){player.x=500;player.y=370;showToast('That spot is blocked by a wall.')}}});
+resize();runCollisionTests();shop.style.display='none';menu.style.display='none';requestAnimationFrame(loop);window.addEventListener('resize',resize);
+})();
+</script>
+
+<!-- HOTEL_3D_REAL_SCALE: third-person 3D hotel lobby with human-scale architecture -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=> {
+'use strict';
+const oldCanvas=document.getElementById('game');
+oldCanvas.style.display='none';
+const view=document.createElement('canvas');
+view.id='hotel3d';
+view.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;touch-action:none';
+document.body.insertBefore(view,document.getElementById('hud'));
+if(!window.THREE){const h=document.getElementById('hint');h.textContent='3D scene could not load. Check your internet connection and refresh.';return;}
+const THREE=window.THREE;
+const renderer=new THREE.WebGLRenderer({canvas:view,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aaebc);scene.fog=new THREE.Fog(0x9aaebc,180,420);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,520);
+const hemi=new THREE.HemisphereLight(0xe7f1ff,0x4c3827,2.0);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffe0ad,2.2);sun.position.set(-12,24,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
+function mat(color,rough=.65,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});}
+const marble=mat(0xddd5c5,.23,.08),wallMat=mat(0xe5dfd2,.88),darkWood=mat(0x39271e,.48),wood=mat(0x775139,.55),brass=mat(0xb58b45,.28,.78),glass=new THREE.MeshPhysicalMaterial({color:0x9ec7d4,roughness:.12,metalness:.12,transparent:true,opacity:.34}),blue=mat(0x167fc0,.5),blueDark=mat(0x0c4f83,.55),playerRed=mat(0xc8202f,.48),skin=mat(0xdca47e,.65),black=mat(0x172333,.7),white=mat(0xf1eee6,.6);
+const floor=new THREE.Mesh(new THREE.BoxGeometry(270,.5,210),marble);floor.position.set(0,-.25,0);floor.receiveShadow=true;scene.add(floor);
+function box(name,x,y,z,w,h,d,m,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.name=name;o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;scene.add(o);return o;}
+function cylinder(x,y,z,r1,r2,h,m,seg=20){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
+function light(x,y,z,color=0xffd49a,intensity=180,range=13){const l=new THREE.PointLight(color,intensity,range,2);l.position.set(x,y,z);l.castShadow=true;scene.add(l);return l;}
+// Mega-lobby shell: 270m wide x 210m deep (5x each dimension), with a grand 16m ceiling.
+box('back wall',0,8,-105,270,16,.65,wallMat);
+box('left wall',-135,8,0,.65,16,210,wallMat);
+box('right wall',135,8,0,.65,16,210,wallMat);
+box('front wing left',-19,8,105,.65,16,.65,wallMat);
+box('front wing right',19,8,105,.65,16,.65,wallMat);
+box('front header',0,15.7,105,38,.6,.65,wallMat);
+box('ceiling',0,16.15,0,270,.35,210,mat(0xf0eadf,.9),false);
+// marble floor inlays and brass borders
+for(let x=-132;x<=132;x+=15){box('floor inlay',x,.012,0,.035,.018,207,brass,false);}
+for(let z=-102;z<=102;z+=15){box('floor inlay',0,.013,z,267,.018,.035,brass,false);}
+box('grand carpet',0,.025,3,17,.04,21,mat(0x273b4b,.98),false);
+box('carpet border',0,.05,-7.5,17,.04,.12,brass,false);box('carpet border',0,.05,13.5,17,.04,.12,brass,false);
+// tall marble columns at true human scale
+for(const x of [-22,-14,14,22])for(const z of [-15,0,15]){
+ cylinder(x,4,z,.62,.72,8,marble,24);cylinder(x,.22,z,.88,.88,.44,brass);cylinder(x,7.78,z,.9,.9,.44,brass);
+}
+// rear reception desk (1.15m tall), timber panels and stone counter
+box('reception base',0,.62,-15,11.5,1.24,1.8,darkWood);
+box('reception stone counter',0,1.3,-15,12,.16,2,marble);
+box('reception brass trim',0,.22,-14.06,11.6,.08,.05,brass);
+box('reception back wall feature',0,3.5,-20.55,15,4.5,.18,darkWood);
+box('hotel sign plaque',0,4.3,-20.35,10,1.1,.12,brass);
+box('hotel sign face',0,4.3,-20.26,9.7,.86,.06,darkWood);
+// sign text canvas texture
+const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanvas.height=256;const sc=signCanvas.getContext('2d');sc.fillStyle='#34251d';sc.fillRect(0,0,1024,256);sc.strokeStyle='#c49b55';sc.lineWidth=8;sc.strokeRect(15,15,994,226);sc.fillStyle='#f0d49a';sc.font='bold 72px Georgia';sc.textAlign='center';sc.fillText('THE GRAND ROYAL',512,112);sc.font='36px Georgia';sc.fillText('HOTEL  •  EST. 1928',512,174);const signTex=new THREE.CanvasTexture(signCanvas);signTex.colorSpace=THREE.SRGBColorSpace;const signMesh=new THREE.Mesh(new THREE.PlaneGeometry(9.4,.72),new THREE.MeshBasicMaterial({map:signTex}));signMesh.position.set(0,4.3,-20.21);scene.add(signMesh);
+// tall windows with mullions along both sides
+for(const side of [-1,1]){for(const z of [-85,-55,-25,5,35,65,95]){box('window glass',side*134.55,7.8,z,.06,10.8,14.3,glass,false);box('window mullion',side*134.48,7.8,z-7.15,.12,11.6,.12,brass);box('window mullion',side*134.48,7.8,z+7.15,.12,11.6,.12,brass);box('window crossbar',side*134.48,7.8,z,.12,.12,14.3,brass);}}
+ // front glass entry doors, each about 1.2m wide and 2.4m tall
+for(const x of [-2.5,0,2.5]){box('entry glass panel',x,1.3,20.62,1.12,2.6,.1,glass,false);box('entry brass stile',x+.53,1.3,20.52,.045,2.65,.06,brass,false);}
+box('entry canopy',0,2.8,20.1,9,.2,2.4,darkWood);box('entry canopy gold edge',0,2.68,19.08,9,.08,.08,brass);
+// seating clusters: chair seats ~0.48m, backs ~1m; coffee tables ~0.45m
+function sofa(x,z,rot=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);const parts=[[0,.42,0,3,.5,1.05],[0,.95,-.42,3,1.1,.22],[-1.38,.68,0,.24,.65,1.05],[1.38,.68,0,.24,.65,1.05]];for(const p of parts){const o=new THREE.Mesh(new THREE.BoxGeometry(p[3],p[4],p[5]),mat(0x315164,.9));o.position.set(p[0],p[1],p[2]);o.castShadow=true;g.add(o);}return g;}
+sofa(-12,-4,Math.PI/2);sofa(12,-4,-Math.PI/2);sofa(-12,11,Math.PI/2);sofa(12,11,-Math.PI/2);
+for(const [x,z] of [[-12,-4], [12,-4],[-12,11],[12,11]]){cylinder(x,.48,z,1.1,1.1,.14,brass,32);cylinder(x,.58,z,.95,.95,.12,marble,32);}
+ // chandelier rings and warm lamps
+for(const [x,z] of [[-10,-9],[10,-9],[0,7]]){cylinder(x,7.25,z,1.8,1.8,.12,brass,32);for(let i=0;i<8;i++){const a=i*Math.PI/4;const px=x+Math.cos(a)*1.45,pz=z+Math.sin(a)*1.45;cylinder(px,6.85,pz,.09,.09,.6,brass,12);const orb=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),mat(0xffe3a8,.2));orb.position.set(px,6.5,pz);scene.add(orb);}light(x,6.2,z,0xffd39b,250,18);}
+ // plants in brass planters
+for(const [x,z] of [[-23,-19],[23,-19],[-23,19],[23,19],[-7,-19],[7,-19]]){cylinder(x,.45,z,.7,.58,.9,brass);for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const leaf=new THREE.Mesh(new THREE.ConeGeometry(.23,2.4,7),mat(0x315b42,.9));leaf.position.set(x+Math.cos(a)*.35,1.9,z+Math.sin(a)*.35);leaf.rotation.z=Math.cos(a)*-.25;leaf.castShadow=true;scene.add(leaf);}cylinder(x,1.05,z,.16,.16,.35,mat(0x674b32));}
+// Elevator banks, check-in kiosk, and private loft entrance establish the hotel hub.
+function elevator(x){
+  box('elevator surround',x,2.05,-20.42,3.8,4.1,.38,darkWood);
+  box('elevator brass frame',x,2.05,-20.18,2.75,3.5,.12,brass);
+  box('elevator left door',x-.64,1.72,-20.08,1.24,3.05,.13,mat(0x59636a,.3,.72));
+  box('elevator right door',x+.64,1.72,-20.08,1.24,3.05,.13,mat(0x59636a,.3,.72));
+  box('elevator call panel',x+2.05,1.35,-19.95,.34,.85,.12,brass);
+  light(x,3.7,-19.2,0xffd49a,42,5);
+}
+elevator(-19); elevator(19);
+box('cash exchange kiosk base',22,.75,5,2.2,1.5,1.5,darkWood);
+box('cash exchange kiosk top',22,1.55,5,2.35,.16,1.62,brass);
+box('cash exchange screen',22,2.05,4.25,1.25,.72,.12,blueDark);
+box('loft entrance frame',22,1.9,14,3.1,3.8,.35,darkWood);
+box('loft entrance door',22,1.65,13.78,2.35,3.25,.16,wood);
+box('loft entrance plaque',22,3.45,13.66,1.55,.42,.08,brass);
+// Human-scale collision blockers. The visual meshes and these bounds share positions.
+const solidBounds=[
+  {x:-135,z:0,w:.7,d:210},{x:135,z:0,w:.7,d:210},{x:0,z:-105,w:270,d:.7}, {x:0,z:105,w:270,d:.7},
+  {x:-19,z:21,w:.7,d:.7},{x:19,z:21,w:.7,d:.7},
+  {x:0,z:-15,w:12,d:2.2},{x:-19,z:-20.1,w:4.1,d:.5},{x:19,z:-20.1,w:4.1,d:.5},
+  ...[-22,-14,14,22].flatMap(x=>[-15,0,15].map(z=>({x,z,w:1.5,d:1.5}))),
+  {x:-12,z:-4,w:3.4,d:1.6},{x:12,z:-4,w:3.4,d:1.6},
+  {x:-12,z:11,w:3.4,d:1.6},{x:12,z:11,w:3.4,d:1.6},
+  ...[[-23,-19],[23,-19],[-23,19],[23,19],[-7,-19],[7,-19]].map(([x,z])=>({x,z,w:1.35,d:1.35})),
+  {x:22,z:5,w:2.8,d:2.1},{x:22,z:14,w:3.5,d:.6}
+];
+function circleHitsBox(x,z,r,b){
+  const qx=Math.max(b.x-b.w/2,Math.min(x,b.x+b.w/2));
+  const qz=Math.max(b.z-b.d/2,Math.min(z,b.z+b.d/2));
+  return (x-qx)*(x-qx)+(z-qz)*(z-qz)<r*r;
+}
+function isBlocked(x,z){return x<-133.7||x>133.7||z<-103.7||z>103.7||solidBounds.some(b=>circleHitsBox(x,z,.38,b));}
+function nearHotelFeature(){
+  const p=modePortals.find(p=>Math.hypot(playerState.x-p.x,playerState.z-p.z)<3.4);
+  if(p)return p;
+  if(Math.hypot(playerState.x+19,playerState.z+18.5)<3.2||Math.hypot(playerState.x-19,playerState.z+18.5)<3.2)return {type:'elevator'};
+  if(Math.hypot(playerState.x-22,playerState.z-5)<3.2)return {type:'cash'};
+  if(Math.hypot(playerState.x-22,playerState.z-14)<3.2)return {type:'loft'};
+  return null;
+}
+function hotelInteract(){
+  const target=nearHotelFeature();
+  const toast=document.getElementById('toast');
+  if(!target){toast.textContent='Walk closer to an elevator, game portal, cash kiosk, or loft entrance.';toast.style.display='block';setTimeout(()=>toast.style.display='none',2200);return;}
+  if(target.type==='elevator'||target.type==='portal'||target.type==='top'||target.type==='doom'||target.type==='home'){
+    document.getElementById('menu').style.display='block';
+    document.getElementById('shop').style.display='none';
+    return;
+  }
+  const message=target.type==='cash'?'Cash exchange: your playtest wallet is shown at the top. Shop purchases use this money.':'Private loft entrance: apartment ownership, guest invites, and furniture placement are planned for the next build.';
+  toast.textContent=message;toast.style.display='block';setTimeout(()=>toast.style.display='none',2600);
+}
+const modePortals=[{x:-15,z:-7,type:'top'},{x:0,z:-7,type:'doom'},{x:15,z:-7,type:'home'}];
+const collisionStatus=document.getElementById('checks');
+const threeDCollisionPass=isBlocked(-26,0)&&isBlocked(22,5)&&!isBlocked(0,12);
+collisionStatus.textContent=threeDCollisionPass?'3D COLLISION: PASS':'3D COLLISION: CHECK';
+collisionStatus.className='status'+(threeDCollisionPass?'':' bad');
+
+document.getElementById('interact').addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();hotelInteract();},true);
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'){e.preventDefault();e.stopImmediatePropagation();hotelInteract();}},true);
+
+// Lobby mode portals become large human-height archways at the far sides
+const portalMat=[mat(0x24618a,.45,.2),mat(0x8d343c,.45,.1),mat(0x327b69,.45,.1)];
+for(let i=0;i<3;i++){const x=[-15,0,15][i];box('mode portal side',x-2.1,2,-7, .35,4, .45,brass);box('mode portal side',x+2.1,2,-7,.35,4,.45,brass);box('mode portal top',x,4,-7,4.5,.35,.45,brass);box('mode portal glow',x,1.75,-6.72,3.5,3.4,.08,portalMat[i],false);}
+// player avatar: 1.75m tall blocky human, with 0.3m shoes and realistic proportions
+const avatar=new THREE.Group();avatar.rotation.y=Math.PI;scene.add(avatar); // Start facing into the hotel, away from the screen-camera.
+function part(parent,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
+part(avatar,.46,.72,.28,playerRed,0,1.05,0);part(avatar,.14,.18,.16,skin,0,1.49,0);part(avatar,.42,.43,.4,skin,0,1.79,0);part(avatar,.44,.12,.42,black,0,2.06,0);
+const leftArm=new THREE.Group(),rightArm=new THREE.Group(),leftLeg=new THREE.Group(),rightLeg=new THREE.Group();
+leftArm.position.set(-.34,1.38,0);rightArm.position.set(.34,1.38,0);
+leftLeg.position.set(-.14,.72,0);rightLeg.position.set(.14,.72,0);
+avatar.add(leftArm,rightArm,leftLeg,rightLeg);
+part(leftArm,.17,.62,.18,playerRed,-.0,-.31,0);part(rightArm,.17,.62,.18,playerRed,0,-.31,0);
+part(leftLeg,.19,.72,.2,black,0,-.36,0);part(rightLeg,.19,.72,.2,black,0,-.36,0);
+part(leftLeg,.24,.14,.34,white,0,-.69,.045);part(rightLeg,.24,.14,.34,white,0,-.69,.045);
+part(avatar,.08,.1,.035,black,-.105,1.82,.205);part(avatar,.08,.1,.035,black,.105,1.82,.205);
+const playerState={x:0,z:12,yaw:0,speed:5.2};
+avatar.position.set(0,0,12);
+const colliders=[[-27,0,.6,42],[27,0,.6,42],[0,-21,54,.6],[-19,21,.6,.6],[19,21,.6,.6]];
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+const ray=new THREE.Raycaster();
+window.hotelKeys={up:false,down:false,left:false,right:false};
+let cameraYaw=0,cameraPitch=.12,cameraSensitivity=.0045,cameraPointer=null,lastCameraPoint=null;\nlet cameraDragActive=false;
+// Smooth, player-centered SquadWatch-style third-person follow camera.
+const cameraDistance=7.4,cameraHeight=4.1,cameraLookHeight=1.45,cameraSmooth=7.2,cameraTurnSmooth=10.5;\n// Keep the grand lobby shell visible from all player camera positions; no short draw distance.\nscene.traverse(o=>{if(o.isMesh){o.frustumCulled=false;}});
+let cameraYawTarget=0,cameraPitchTarget=.12,cameraInitialized=false,avatarYawTarget=0;
+let dodgeVelocity=new THREE.Vector3(),dodgeTimer=0,dodgeCooldown=0,walkPhase=0;
+const forward=new THREE.Vector3(),rightVec=new THREE.Vector3(),moveVec=new THREE.Vector3(),desiredCamera=new THREE.Vector3(),cameraTarget=new THREE.Vector3(),lookTarget=new THREE.Vector3();
+// High-speed lateral dodge with a short, punchy acceleration and visible wind streaks.
+let dodgeWindTimer=0,dodgeWindSide=0;
+const dodgeWindGroup=new THREE.Group();scene.add(dodgeWindGroup);
+const dodgeWindMaterial=new THREE.MeshBasicMaterial({color:0x9beaff,transparent:true,opacity:.72,depthWrite:false});
+const dodgeWindCoreMaterial=new THREE.MeshBasicMaterial({color:0xeafcff,transparent:true,opacity:.9,depthWrite:false});
+let activeDodgeWindColor=0x9beaff;window.applyDodgeWindColor=(color)=>{activeDodgeWindColor=color;dodgeWindMaterial.color.setHex(color);dodgeWindCoreMaterial.color.setHex(color);};
+const dodgeWindStreaks=[];
+for(let i=0;i<13;i++){
+ const length=.65+Math.random()*1.5;
+ const streak=new THREE.Mesh(new THREE.CylinderGeometry(.012,.045,length,5),i%3===0?dodgeWindCoreMaterial:dodgeWindMaterial);
+ streak.rotation.z=Math.PI/2;streak.visible=false;dodgeWindGroup.add(streak);dodgeWindStreaks.push(streak);
+}
+function startDodge(side){
+ if(dodgeCooldown>0)return;
+ const right=new THREE.Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
+ // Fast burst: strong initial sideways impulse, then a short smooth decay.
+ dodgeVelocity.copy(right).multiplyScalar(side*27);
+ dodgeTimer=.34;dodgeCooldown=.48;
+ dodgeWindTimer=.42;dodgeWindSide=side;
+ avatar.rotation.z=-side*.24;
+ avatar.position.y=.12;
+ // Wind trails stream backward from the body opposite the dodge direction.
+ dodgeWindGroup.visible=true;
+ for(let i=0;i<dodgeWindStreaks.length;i++){
+  const streak=dodgeWindStreaks[i];
+  streak.visible=true;
+  streak.position.set(-side*(.45+Math.random()*1.5),.45+Math.random()*1.5,(Math.random()-.5)*.85);
+  streak.scale.set(1,.75+Math.random()*1.25,1);
+  streak.rotation.z=side>0?Math.PI/2:-Math.PI/2;
+ }
+}
+document.getElementById('dodgeLeft').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();startDodge(-1)});
+document.getElementById('dodgeRight').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();startDodge(1)});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();const map={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};if(map[e.key]||map[k])window.hotelKeys[map[e.key]||map[k]]=true;if(k==='q')startDodge(-1);if(k==='c')startDodge(1);});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();const map={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};if(map[e.key]||map[k])window.hotelKeys[map[e.key]||map[k]]=false;});
+document.querySelectorAll('[data-dir]').forEach(b=>{const d=b.dataset.dir;const start=e=>{e.preventDefault();window.hotelKeys[d]=true;};const stop=e=>{e.preventDefault();window.hotelKeys[d]=false;};b.addEventListener('pointerdown',start);['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>b.addEventListener(ev,stop));});
+// SquadWatch-style analog mobile movement joystick with pointer capture.
+const joystickArea=document.getElementById('joystickArea'),joystickKnob=document.getElementById('joystickKnob');
+window.hotelMove={x:0,y:0,active:false};let joystickPointer=null;
+function updateJoystick(e){const r=joystickArea.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,max=r.width*.34;let dx=e.clientX-cx,dy=e.clientY-cy;const len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max;}window.hotelMove.x=dx/max;window.hotelMove.y=dy/max;joystickKnob.style.left=(50+window.hotelMove.x*34)+'%';joystickKnob.style.top=(50+window.hotelMove.y*34)+'%';}
+joystickArea.addEventListener('pointerdown',e=>{e.preventDefault();joystickPointer=e.pointerId;window.hotelMove.active=true;joystickArea.setPointerCapture(e.pointerId);updateJoystick(e);});
+joystickArea.addEventListener('pointermove',e=>{if(e.pointerId===joystickPointer){e.preventDefault();updateJoystick(e);}});
+function releaseJoystick(e){if(joystickPointer!==null&&(e.pointerId===undefined||e.pointerId===joystickPointer)){joystickPointer=null;window.hotelMove.x=0;window.hotelMove.y=0;window.hotelMove.active=false;joystickKnob.style.left='50%';joystickKnob.style.top='50%';}}
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>joystickArea.addEventListener(ev,releaseJoystick));
+function movePlayer(dt){
+ const inputX=window.hotelMove.active?window.hotelMove.x:(window.hotelKeys.right?1:0)-(window.hotelKeys.left?1:0);
+ const inputY=window.hotelMove.active?window.hotelMove.y:(window.hotelKeys.down?1:0)-(window.hotelKeys.up?1:0);
+ const inputMagnitude=Math.hypot(inputX,inputY);
+ const analogX=inputX,analogY=inputY;
+ forward.set(-Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
+ rightVec.set(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
+ moveVec.copy(forward).multiplyScalar(-analogY).addScaledVector(rightVec,analogX);
+ const inputAmount=Math.min(1,moveVec.length());
+ if(moveVec.lengthSq()>1)moveVec.normalize();
+ const speed=playerState.speed*(dodgeTimer>0?1.04:1);
+ const step=moveVec.clone().multiplyScalar(speed*dt);
+ step.addScaledVector(dodgeVelocity,dt);
+ const previousX=playerState.x,previousZ=playerState.z;
+ const nextX=playerState.x+step.x,nextZ=playerState.z+step.z;
+ // Resolve each axis independently so the avatar slides along walls instead of sticking.
+ if(!isBlocked(nextX,playerState.z))playerState.x=nextX;
+ if(!isBlocked(playerState.x,nextZ))playerState.z=nextZ;
+ if(dodgeTimer>0){dodgeTimer=Math.max(0,dodgeTimer-dt);dodgeVelocity.multiplyScalar(Math.exp(-dt*5.2));}
+ else{dodgeVelocity.set(0,0,0);avatar.rotation.z+=(0-avatar.rotation.z)*Math.min(1,dt*10);}
+ // Animate wind gust streaks from the avatar in the direction of the lateral burst.
+ if(dodgeWindTimer>0){
+  dodgeWindTimer=Math.max(0,dodgeWindTimer-dt);
+  dodgeWindGroup.position.set(playerState.x,0,playerState.z);
+  dodgeWindGroup.rotation.y=cameraYaw;
+  const fade=Math.min(1,dodgeWindTimer/.16);
+  dodgeWindStreaks.forEach((streak,i)=>{
+   streak.visible=true;
+   streak.material.opacity=(i%3===0?.9:.68)*fade;
+   streak.position.x-=dodgeWindSide*dt*(8+i*.45);
+   streak.scale.y=Math.max(.15,fade);
+  });
+ }else{dodgeWindGroup.visible=false;dodgeWindStreaks.forEach(s=>s.visible=false);}
+ dodgeCooldown=Math.max(0,dodgeCooldown-dt);
+ // Keep the avatar facing the direction the camera looks, just like SquadWatch.
+ // Camera yaw changes from right-thumb dragging; the body smoothly follows even while idle.
+ avatarYawTarget=cameraYaw+Math.PI; // Turn the avatar's face away from the camera so the view is behind the character.
+ const facingDelta=Math.atan2(Math.sin(avatarYawTarget-avatar.rotation.y),Math.cos(avatarYawTarget-avatar.rotation.y));
+ avatar.rotation.y+=facingDelta*(1-Math.exp(-dt*cameraTurnSmooth));
+ if(inputAmount>.05){
+   walkPhase+=dt*10*(.5+inputAmount*.5);
+   const stride=Math.sin(walkPhase)*.48*inputAmount;
+   leftLeg.rotation.x=stride;rightLeg.rotation.x=-stride;
+   leftArm.rotation.x=-stride*.72;rightArm.rotation.x=stride*.72;
+   avatar.position.y=.035+Math.abs(Math.sin(walkPhase*2))*.055*inputAmount;
+   avatar.rotation.z+=(Math.max(-.12,Math.min(.12,-inputX*.09))-avatar.rotation.z)*Math.min(1,dt*8);
+ }else{
+   leftLeg.rotation.x+=(0-leftLeg.rotation.x)*Math.min(1,dt*10);
+   rightLeg.rotation.x+=(0-rightLeg.rotation.x)*Math.min(1,dt*10);
+   leftArm.rotation.x+=(0-leftArm.rotation.x)*Math.min(1,dt*10);
+   rightArm.rotation.x+=(0-rightArm.rotation.x)*Math.min(1,dt*10);
+   avatar.position.y+=(0-avatar.position.y)*Math.min(1,dt*10);
+ }
+ playerState.yaw=avatar.rotation.y;
+ avatar.position.x=playerState.x;avatar.position.z=playerState.z;
+}
+const hint=document.getElementById('hint');
+hint.textContent='HOTEL LOBBY • Move with the left controls • Drag the right side to look • DODGE to evade';
+view.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+ if(e.clientX<innerWidth*.36)return;
+ cameraPointer=e.pointerId;cameraDragActive=true;lastCameraPoint={x:e.clientX,y:e.clientY};
+ try{view.setPointerCapture(e.pointerId)}catch(_){}
+ e.preventDefault();
+});
+view.addEventListener('pointermove',e=>{
+ if(cameraPointer!==e.pointerId||!lastCameraPoint)return;
+ const dx=THREE.MathUtils.clamp(e.clientX-lastCameraPoint.x,-70,70);
+ const dy=THREE.MathUtils.clamp(e.clientY-lastCameraPoint.y,-70,70);
+ cameraYaw-=dx*cameraSensitivity;
+ cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.003,-.18,.52);
+ lastCameraPoint={x:e.clientX,y:e.clientY};e.preventDefault();
+});
+function stopCameraDrag(e){if(cameraPointer!==null&&(e.pointerId===undefined||e.pointerId===cameraPointer)){cameraPointer=null;lastCameraPoint=null;}}
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>view.addEventListener(ev,stopCameraDrag));
+addEventListener('blur',()=>{Object.keys(window.hotelKeys).forEach(k=>window.hotelKeys[k]=false);stopCameraDrag({});});
+let last=performance.now();
+function frame(now){
+ const dt=Math.min((now-last)/1000,.05);last=now;
+ movePlayer(dt);
+ // Smooth yaw/pitch targets prevent abrupt camera changes and keep player centered.
+ cameraYawTarget=cameraYaw;cameraPitchTarget=cameraPitch;
+ cameraTarget.set(playerState.x, cameraLookHeight+cameraPitchTarget*.35, playerState.z);
+ desiredCamera.set(playerState.x+Math.sin(cameraYawTarget)*cameraDistance,
+                  cameraHeight+cameraPitchTarget*3.0,
+                  playerState.z+Math.cos(cameraYawTarget)*cameraDistance);
+ desiredCamera.x=THREE.MathUtils.clamp(desiredCamera.x,-133.2,133.2);
+ desiredCamera.z=THREE.MathUtils.clamp(desiredCamera.z,-103.2,103.2);
+ if(!cameraInitialized){camera.position.copy(desiredCamera);cameraInitialized=true;}
+ camera.position.lerp(desiredCamera,1-Math.exp(-dt*cameraSmooth));
+ lookTarget.set(playerState.x-Math.sin(cameraYawTarget)*1.7,
+                1.35+cameraPitchTarget*2.1,
+                playerState.z-Math.cos(cameraYawTarget)*1.7);
+ camera.lookAt(lookTarget);
+ renderer.render(scene,camera);requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+
+
+<script>
+(()=>{const intro=document.getElementById('introScreen'),start=document.getElementById('startElevator'),status=document.getElementById('introStatus');if(!intro||!start)return;start.addEventListener('click',()=>{start.disabled=true;intro.classList.add('arriving','falling');status.textContent='ELEVATOR DESCENDING FAST • HOLD ON';setTimeout(()=>{intro.classList.remove('falling');intro.classList.add('landing');status.textContent='THUD! • GROUND FLOOR';},1150);setTimeout(()=>{intro.classList.remove('landing');intro.classList.add('opening');status.textContent='DOORS OPENING • GRAND ROYAL LOBBY';},1850);setTimeout(()=>{status.textContent='WELCOME TO THE GRAND ROYAL HOTEL';intro.classList.add('dismissed');},4400);setTimeout(()=>intro.remove(),5600);});})();
+</script>
+</body></html>
++cost+'<span>'+desc+'</span>';b.addEventListener('click',()=>{if(money<cost){showToast('Not enough money yet.');return}money-=cost;moneyEl.textContent='
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.mode;closePanels();if(m==='lobby'){mode='lobby';buildWorld()}else{mode=m;buildWorld()}runCollisionTests();showToast(m==='lobby'?'Checked in to the lobby.':'Loaded '+m.toUpperCase()+' challenge!')}));
+canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0){const x=(e.clientX-(W-world.w*scale)/2)/scale,y=(e.clientY-(H-world.h*scale)/2)/scale;player.x=x;player.y=y;if(blocked(x,y)){player.x=500;player.y=370;showToast('That spot is blocked by a wall.')}}});
+resize();runCollisionTests();shop.style.display='none';menu.style.display='none';requestAnimationFrame(loop);window.addEventListener('resize',resize);
+})();
+</script>
+
+<!-- HOTEL_3D_REAL_SCALE: third-person 3D hotel lobby with human-scale architecture -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=> {
+'use strict';
+const oldCanvas=document.getElementById('game');
+oldCanvas.style.display='none';
+const view=document.createElement('canvas');
+view.id='hotel3d';
+view.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;touch-action:none';
+document.body.insertBefore(view,document.getElementById('hud'));
+if(!window.THREE){const h=document.getElementById('hint');h.textContent='3D scene could not load. Check your internet connection and refresh.';return;}
+const THREE=window.THREE;
+const renderer=new THREE.WebGLRenderer({canvas:view,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aaebc);scene.fog=new THREE.Fog(0x9aaebc,38,95);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);
+const hemi=new THREE.HemisphereLight(0xe7f1ff,0x4c3827,2.0);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffe0ad,2.2);sun.position.set(-12,24,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
+function mat(color,rough=.65,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});}
+const marble=mat(0xddd5c5,.23,.08),wallMat=mat(0xe5dfd2,.88),darkWood=mat(0x39271e,.48),wood=mat(0x775139,.55),brass=mat(0xb58b45,.28,.78),glass=new THREE.MeshPhysicalMaterial({color:0x9ec7d4,roughness:.12,metalness:.12,transparent:true,opacity:.34}),blue=mat(0x167fc0,.5),blueDark=mat(0x0c4f83,.55),skin=mat(0xdca47e,.65),black=mat(0x172333,.7),white=mat(0xf1eee6,.6);
+const floor=new THREE.Mesh(new THREE.BoxGeometry(270,.5,210),marble);floor.position.set(0,-.25,0);floor.receiveShadow=true;scene.add(floor);
+function box(name,x,y,z,w,h,d,m,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.name=name;o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;scene.add(o);return o;}
+function cylinder(x,y,z,r1,r2,h,m,seg=20){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
+function light(x,y,z,color=0xffd49a,intensity=180,range=13){const l=new THREE.PointLight(color,intensity,range,2);l.position.set(x,y,z);l.castShadow=true;scene.add(l);return l;}
+// Mega-lobby shell: 270m wide x 210m deep (5x each dimension), with a grand 16m ceiling.
+box('back wall',0,8,-105,270,16,.65,wallMat);
+box('left wall',-135,8,0,.65,16,210,wallMat);
+box('right wall',135,8,0,.65,16,210,wallMat);
+box('front wing left',-19,8,105,.65,16,.65,wallMat);
+box('front wing right',19,8,105,.65,16,.65,wallMat);
+box('front header',0,15.7,105,38,.6,.65,wallMat);
+box('ceiling',0,16.15,0,270,.35,210,mat(0xf0eadf,.9),false);
+// marble floor inlays and brass borders
+for(let x=-132;x<=132;x+=15){box('floor inlay',x,.012,0,.035,.018,207,brass,false);}
+for(let z=-102;z<=102;z+=15){box('floor inlay',0,.013,z,267,.018,.035,brass,false);}
+box('grand carpet',0,.025,3,17,.04,21,mat(0x273b4b,.98),false);
+box('carpet border',0,.05,-7.5,17,.04,.12,brass,false);box('carpet border',0,.05,13.5,17,.04,.12,brass,false);
+// tall marble columns at true human scale
+for(const x of [-22,-14,14,22])for(const z of [-15,0,15]){
+ cylinder(x,4,z,.62,.72,8,marble,24);cylinder(x,.22,z,.88,.88,.44,brass);cylinder(x,7.78,z,.9,.9,.44,brass);
+}
+// rear reception desk (1.15m tall), timber panels and stone counter
+box('reception base',0,.62,-15,11.5,1.24,1.8,darkWood);
+box('reception stone counter',0,1.3,-15,12,.16,2,marble);
+box('reception brass trim',0,.22,-14.06,11.6,.08,.05,brass);
+box('reception back wall feature',0,3.5,-20.55,15,4.5,.18,darkWood);
+box('hotel sign plaque',0,4.3,-20.35,10,1.1,.12,brass);
+box('hotel sign face',0,4.3,-20.26,9.7,.86,.06,darkWood);
+// sign text canvas texture
+const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanvas.height=256;const sc=signCanvas.getContext('2d');sc.fillStyle='#34251d';sc.fillRect(0,0,1024,256);sc.strokeStyle='#c49b55';sc.lineWidth=8;sc.strokeRect(15,15,994,226);sc.fillStyle='#f0d49a';sc.font='bold 72px Georgia';sc.textAlign='center';sc.fillText('THE GRAND ROYAL',512,112);sc.font='36px Georgia';sc.fillText('HOTEL  •  EST. 1928',512,174);const signTex=new THREE.CanvasTexture(signCanvas);signTex.colorSpace=THREE.SRGBColorSpace;const signMesh=new THREE.Mesh(new THREE.PlaneGeometry(9.4,.72),new THREE.MeshBasicMaterial({map:signTex}));signMesh.position.set(0,4.3,-20.21);scene.add(signMesh);
+// tall windows with mullions along both sides
+for(const side of [-1,1]){for(const z of [-85,-55,-25,5,35,65,95]){box('window glass',side*134.55,7.8,z,.06,10.8,14.3,glass,false);box('window mullion',side*134.48,7.8,z-7.15,.12,11.6,.12,brass);box('window mullion',side*134.48,7.8,z+7.15,.12,11.6,.12,brass);box('window crossbar',side*134.48,7.8,z,.12,.12,14.3,brass);}}
+ // front glass entry doors, each about 1.2m wide and 2.4m tall
+for(const x of [-2.5,0,2.5]){box('entry glass panel',x,1.3,20.62,1.12,2.6,.1,glass,false);box('entry brass stile',x+.53,1.3,20.52,.045,2.65,.06,brass,false);}
+box('entry canopy',0,2.8,20.1,9,.2,2.4,darkWood);box('entry canopy gold edge',0,2.68,19.08,9,.08,.08,brass);
+// seating clusters: chair seats ~0.48m, backs ~1m; coffee tables ~0.45m
+function sofa(x,z,rot=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);const parts=[[0,.42,0,3,.5,1.05],[0,.95,-.42,3,1.1,.22],[-1.38,.68,0,.24,.65,1.05],[1.38,.68,0,.24,.65,1.05]];for(const p of parts){const o=new THREE.Mesh(new THREE.BoxGeometry(p[3],p[4],p[5]),mat(0x315164,.9));o.position.set(p[0],p[1],p[2]);o.castShadow=true;g.add(o);}return g;}
+sofa(-12,-4,Math.PI/2);sofa(12,-4,-Math.PI/2);sofa(-12,11,Math.PI/2);sofa(12,11,-Math.PI/2);
+for(const [x,z] of [[-12,-4], [12,-4],[-12,11],[12,11]]){cylinder(x,.48,z,1.1,1.1,.14,brass,32);cylinder(x,.58,z,.95,.95,.12,marble,32);}
+ // chandelier rings and warm lamps
+for(const [x,z] of [[-10,-9],[10,-9],[0,7]]){cylinder(x,7.25,z,1.8,1.8,.12,brass,32);for(let i=0;i<8;i++){const a=i*Math.PI/4;const px=x+Math.cos(a)*1.45,pz=z+Math.sin(a)*1.45;cylinder(px,6.85,pz,.09,.09,.6,brass,12);const orb=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),mat(0xffe3a8,.2));orb.position.set(px,6.5,pz);scene.add(orb);}light(x,6.2,z,0xffd39b,250,18);}
+ // plants in brass planters
+for(const [x,z] of [[-23,-19],[23,-19],[-23,19],[23,19],[-7,-19],[7,-19]]){cylinder(x,.45,z,.7,.58,.9,brass);for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const leaf=new THREE.Mesh(new THREE.ConeGeometry(.23,2.4,7),mat(0x315b42,.9));leaf.position.set(x+Math.cos(a)*.35,1.9,z+Math.sin(a)*.35);leaf.rotation.z=Math.cos(a)*-.25;leaf.castShadow=true;scene.add(leaf);}cylinder(x,1.05,z,.16,.16,.35,mat(0x674b32));}
+// Elevator banks, check-in kiosk, and private loft entrance establish the hotel hub.
+function elevator(x){
+  box('elevator surround',x,2.05,-20.42,3.8,4.1,.38,darkWood);
+  box('elevator brass frame',x,2.05,-20.18,2.75,3.5,.12,brass);
+  box('elevator left door',x-.64,1.72,-20.08,1.24,3.05,.13,mat(0x59636a,.3,.72));
+  box('elevator right door',x+.64,1.72,-20.08,1.24,3.05,.13,mat(0x59636a,.3,.72));
+  box('elevator call panel',x+2.05,1.35,-19.95,.34,.85,.12,brass);
+  light(x,3.7,-19.2,0xffd49a,42,5);
+}
+elevator(-19); elevator(19);
+box('cash exchange kiosk base',22,.75,5,2.2,1.5,1.5,darkWood);
+box('cash exchange kiosk top',22,1.55,5,2.35,.16,1.62,brass);
+box('cash exchange screen',22,2.05,4.25,1.25,.72,.12,blueDark);
+box('loft entrance frame',22,1.9,14,3.1,3.8,.35,darkWood);
+box('loft entrance door',22,1.65,13.78,2.35,3.25,.16,wood);
+box('loft entrance plaque',22,3.45,13.66,1.55,.42,.08,brass);
+// Human-scale collision blockers. The visual meshes and these bounds share positions.
+const solidBounds=[
+  {x:-135,z:0,w:.7,d:210},{x:135,z:0,w:.7,d:210},{x:0,z:-105,w:270,d:.7}, {x:0,z:105,w:270,d:.7},
+  {x:-19,z:21,w:.7,d:.7},{x:19,z:21,w:.7,d:.7},
+  {x:0,z:-15,w:12,d:2.2},{x:-19,z:-20.1,w:4.1,d:.5},{x:19,z:-20.1,w:4.1,d:.5},
+  ...[-22,-14,14,22].flatMap(x=>[-15,0,15].map(z=>({x,z,w:1.5,d:1.5}))),
+  {x:-12,z:-4,w:3.4,d:1.6},{x:12,z:-4,w:3.4,d:1.6},
+  {x:-12,z:11,w:3.4,d:1.6},{x:12,z:11,w:3.4,d:1.6},
+  ...[[-23,-19],[23,-19],[-23,19],[23,19],[-7,-19],[7,-19]].map(([x,z])=>({x,z,w:1.35,d:1.35})),
+  {x:22,z:5,w:2.8,d:2.1},{x:22,z:14,w:3.5,d:.6}
+];
+function circleHitsBox(x,z,r,b){
+  const qx=Math.max(b.x-b.w/2,Math.min(x,b.x+b.w/2));
+  const qz=Math.max(b.z-b.d/2,Math.min(z,b.z+b.d/2));
+  return (x-qx)*(x-qx)+(z-qz)*(z-qz)<r*r;
+}
+function isBlocked(x,z){return x<-133.7||x>133.7||z<-103.7||z>103.7||solidBounds.some(b=>circleHitsBox(x,z,.38,b));}
+function nearHotelFeature(){
+  const p=modePortals.find(p=>Math.hypot(playerState.x-p.x,playerState.z-p.z)<3.4);
+  if(p)return p;
+  if(Math.hypot(playerState.x+19,playerState.z+18.5)<3.2||Math.hypot(playerState.x-19,playerState.z+18.5)<3.2)return {type:'elevator'};
+  if(Math.hypot(playerState.x-22,playerState.z-5)<3.2)return {type:'cash'};
+  if(Math.hypot(playerState.x-22,playerState.z-14)<3.2)return {type:'loft'};
+  return null;
+}
+function hotelInteract(){
+  const target=nearHotelFeature();
+  const toast=document.getElementById('toast');
+  if(!target){toast.textContent='Walk closer to an elevator, game portal, cash kiosk, or loft entrance.';toast.style.display='block';setTimeout(()=>toast.style.display='none',2200);return;}
+  if(target.type==='elevator'||target.type==='portal'||target.type==='top'||target.type==='doom'||target.type==='home'){
+    document.getElementById('menu').style.display='block';
+    document.getElementById('shop').style.display='none';
+    return;
+  }
+  const message=target.type==='cash'?'Cash exchange: your playtest wallet is shown at the top. Shop purchases use this money.':'Private loft entrance: apartment ownership, guest invites, and furniture placement are planned for the next build.';
+  toast.textContent=message;toast.style.display='block';setTimeout(()=>toast.style.display='none',2600);
+}
+const modePortals=[{x:-15,z:-7,type:'top'},{x:0,z:-7,type:'doom'},{x:15,z:-7,type:'home'}];
+const collisionStatus=document.getElementById('checks');
+const threeDCollisionPass=isBlocked(-26,0)&&isBlocked(22,5)&&!isBlocked(0,12);
+collisionStatus.textContent=threeDCollisionPass?'3D COLLISION: PASS':'3D COLLISION: CHECK';
+collisionStatus.className='status'+(threeDCollisionPass?'':' bad');
+
+document.getElementById('interact').addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();hotelInteract();},true);
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'){e.preventDefault();e.stopImmediatePropagation();hotelInteract();}},true);
+
+// Lobby mode portals become large human-height archways at the far sides
+const portalMat=[mat(0x24618a,.45,.2),mat(0x8d343c,.45,.1),mat(0x327b69,.45,.1)];
+for(let i=0;i<3;i++){const x=[-15,0,15][i];box('mode portal side',x-2.1,2,-7, .35,4, .45,brass);box('mode portal side',x+2.1,2,-7,.35,4,.45,brass);box('mode portal top',x,4,-7,4.5,.35,.45,brass);box('mode portal glow',x,1.75,-6.72,3.5,3.4,.08,portalMat[i],false);}
+// player avatar: 1.75m tall blocky human, with 0.3m shoes and realistic proportions
+const avatar=new THREE.Group();avatar.rotation.y=Math.PI;scene.add(avatar); // Start facing into the hotel, away from the screen-camera.
+function part(parent,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
+part(avatar,.46,.72,.28,blue,0,1.05,0);part(avatar,.14,.18,.16,skin,0,1.49,0);part(avatar,.42,.43,.4,skin,0,1.79,0);part(avatar,.44,.12,.42,black,0,2.06,0);
+const leftArm=new THREE.Group(),rightArm=new THREE.Group(),leftLeg=new THREE.Group(),rightLeg=new THREE.Group();
+leftArm.position.set(-.34,1.38,0);rightArm.position.set(.34,1.38,0);
+leftLeg.position.set(-.14,.72,0);rightLeg.position.set(.14,.72,0);
+avatar.add(leftArm,rightArm,leftLeg,rightLeg);
+part(leftArm,.17,.62,.18,blue,-.0,-.31,0);part(rightArm,.17,.62,.18,blue,0,-.31,0);
+part(leftLeg,.19,.72,.2,black,0,-.36,0);part(rightLeg,.19,.72,.2,black,0,-.36,0);
+part(leftLeg,.24,.14,.34,white,0,-.69,.045);part(rightLeg,.24,.14,.34,white,0,-.69,.045);
+part(avatar,.08,.1,.035,black,-.105,1.82,.205);part(avatar,.08,.1,.035,black,.105,1.82,.205);
+const playerState={x:0,z:12,yaw:0,speed:5.2};
+avatar.position.set(0,0,12);
+const colliders=[[-27,0,.6,42],[27,0,.6,42],[0,-21,54,.6],[-19,21,.6,.6],[19,21,.6,.6]];
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+const ray=new THREE.Raycaster();
+window.hotelKeys={up:false,down:false,left:false,right:false};
+let cameraYaw=0,cameraPitch=.12,cameraSensitivity=.0045,cameraPointer=null,lastCameraPoint=null;
+// Smooth, player-centered SquadWatch-style third-person follow camera.
+const cameraDistance=7.4,cameraHeight=4.1,cameraLookHeight=1.45,cameraSmooth=7.2,cameraTurnSmooth=10.5;
+let cameraYawTarget=0,cameraPitchTarget=.12,cameraInitialized=false,avatarYawTarget=0;
+let dodgeVelocity=new THREE.Vector3(),dodgeTimer=0,dodgeCooldown=0,walkPhase=0;
+const forward=new THREE.Vector3(),rightVec=new THREE.Vector3(),moveVec=new THREE.Vector3(),desiredCamera=new THREE.Vector3(),cameraTarget=new THREE.Vector3(),lookTarget=new THREE.Vector3();
+// High-speed lateral dodge with a short, punchy acceleration and visible wind streaks.
+let dodgeWindTimer=0,dodgeWindSide=0;
+const dodgeWindGroup=new THREE.Group();scene.add(dodgeWindGroup);
+const dodgeWindMaterial=new THREE.MeshBasicMaterial({color:0x9beaff,transparent:true,opacity:.72,depthWrite:false});
+const dodgeWindCoreMaterial=new THREE.MeshBasicMaterial({color:0xeafcff,transparent:true,opacity:.9,depthWrite:false});
+const dodgeWindStreaks=[];
+for(let i=0;i<13;i++){
+ const length=.65+Math.random()*1.5;
+ const streak=new THREE.Mesh(new THREE.CylinderGeometry(.012,.045,length,5),i%3===0?dodgeWindCoreMaterial:dodgeWindMaterial);
+ streak.rotation.z=Math.PI/2;streak.visible=false;dodgeWindGroup.add(streak);dodgeWindStreaks.push(streak);
+}
+function startDodge(side){
+ if(dodgeCooldown>0)return;
+ const right=new THREE.Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
+ // Fast burst: strong initial sideways impulse, then a short smooth decay.
+ dodgeVelocity.copy(right).multiplyScalar(side*27);
+ dodgeTimer=.34;dodgeCooldown=.48;
+ dodgeWindTimer=.42;dodgeWindSide=side;
+ avatar.rotation.z=-side*.24;
+ avatar.position.y=.12;
+ // Wind trails stream backward from the body opposite the dodge direction.
+ dodgeWindGroup.visible=true;
+ for(let i=0;i<dodgeWindStreaks.length;i++){
+  const streak=dodgeWindStreaks[i];
+  streak.visible=true;
+  streak.position.set(-side*(.45+Math.random()*1.5),.45+Math.random()*1.5,(Math.random()-.5)*.85);
+  streak.scale.set(1,.75+Math.random()*1.25,1);
+  streak.rotation.z=side>0?Math.PI/2:-Math.PI/2;
+ }
+}
+document.getElementById('dodgeLeft').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();startDodge(-1)});
+document.getElementById('dodgeRight').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();startDodge(1)});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();const map={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};if(map[e.key]||map[k])window.hotelKeys[map[e.key]||map[k]]=true;if(k==='q')startDodge(-1);if(k==='c')startDodge(1);});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();const map={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};if(map[e.key]||map[k])window.hotelKeys[map[e.key]||map[k]]=false;});
+document.querySelectorAll('[data-dir]').forEach(b=>{const d=b.dataset.dir;const start=e=>{e.preventDefault();window.hotelKeys[d]=true;};const stop=e=>{e.preventDefault();window.hotelKeys[d]=false;};b.addEventListener('pointerdown',start);['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>b.addEventListener(ev,stop));});
+// SquadWatch-style analog mobile movement joystick with pointer capture.
+const joystickArea=document.getElementById('joystickArea'),joystickKnob=document.getElementById('joystickKnob');
+window.hotelMove={x:0,y:0,active:false};let joystickPointer=null;
+function updateJoystick(e){const r=joystickArea.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,max=r.width*.34;let dx=e.clientX-cx,dy=e.clientY-cy;const len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max;}window.hotelMove.x=dx/max;window.hotelMove.y=dy/max;joystickKnob.style.left=(50+window.hotelMove.x*34)+'%';joystickKnob.style.top=(50+window.hotelMove.y*34)+'%';}
+joystickArea.addEventListener('pointerdown',e=>{e.preventDefault();joystickPointer=e.pointerId;window.hotelMove.active=true;joystickArea.setPointerCapture(e.pointerId);updateJoystick(e);});
+joystickArea.addEventListener('pointermove',e=>{if(e.pointerId===joystickPointer){e.preventDefault();updateJoystick(e);}});
+function releaseJoystick(e){if(joystickPointer!==null&&(e.pointerId===undefined||e.pointerId===joystickPointer)){joystickPointer=null;window.hotelMove.x=0;window.hotelMove.y=0;window.hotelMove.active=false;joystickKnob.style.left='50%';joystickKnob.style.top='50%';}}
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>joystickArea.addEventListener(ev,releaseJoystick));
+function movePlayer(dt){
+ const inputX=window.hotelMove.active?window.hotelMove.x:(window.hotelKeys.right?1:0)-(window.hotelKeys.left?1:0);
+ const inputY=window.hotelMove.active?window.hotelMove.y:(window.hotelKeys.down?1:0)-(window.hotelKeys.up?1:0);
+ const inputMagnitude=Math.hypot(inputX,inputY);
+ const analogX=inputX,analogY=inputY;
+ forward.set(-Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
+ rightVec.set(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
+ moveVec.copy(forward).multiplyScalar(-analogY).addScaledVector(rightVec,analogX);
+ const inputAmount=Math.min(1,moveVec.length());
+ if(moveVec.lengthSq()>1)moveVec.normalize();
+ const speed=playerState.speed*(dodgeTimer>0?1.04:1);
+ const step=moveVec.clone().multiplyScalar(speed*dt);
+ step.addScaledVector(dodgeVelocity,dt);
+ const previousX=playerState.x,previousZ=playerState.z;
+ const nextX=playerState.x+step.x,nextZ=playerState.z+step.z;
+ // Resolve each axis independently so the avatar slides along walls instead of sticking.
+ if(!isBlocked(nextX,playerState.z))playerState.x=nextX;
+ if(!isBlocked(playerState.x,nextZ))playerState.z=nextZ;
+ if(dodgeTimer>0){dodgeTimer=Math.max(0,dodgeTimer-dt);dodgeVelocity.multiplyScalar(Math.exp(-dt*5.2));}
+ else{dodgeVelocity.set(0,0,0);avatar.rotation.z+=(0-avatar.rotation.z)*Math.min(1,dt*10);}
+ // Animate wind gust streaks from the avatar in the direction of the lateral burst.
+ if(dodgeWindTimer>0){
+  dodgeWindTimer=Math.max(0,dodgeWindTimer-dt);
+  dodgeWindGroup.position.set(playerState.x,0,playerState.z);
+  dodgeWindGroup.rotation.y=cameraYaw;
+  const fade=Math.min(1,dodgeWindTimer/.16);
+  dodgeWindStreaks.forEach((streak,i)=>{
+   streak.visible=true;
+   streak.material.opacity=(i%3===0?.9:.68)*fade;
+   streak.position.x-=dodgeWindSide*dt*(8+i*.45);
+   streak.scale.y=Math.max(.15,fade);
+  });
+ }else{dodgeWindGroup.visible=false;dodgeWindStreaks.forEach(s=>s.visible=false);}
+ dodgeCooldown=Math.max(0,dodgeCooldown-dt);
+ // Keep the avatar facing the direction the camera looks, just like SquadWatch.
+ // Camera yaw changes from right-thumb dragging; the body smoothly follows even while idle.
+ avatarYawTarget=cameraYaw+Math.PI; // Turn the avatar's face away from the camera so the view is behind the character.
+ const facingDelta=Math.atan2(Math.sin(avatarYawTarget-avatar.rotation.y),Math.cos(avatarYawTarget-avatar.rotation.y));
+ avatar.rotation.y+=facingDelta*(1-Math.exp(-dt*cameraTurnSmooth));
+ if(inputAmount>.05){
+   walkPhase+=dt*10*(.5+inputAmount*.5);
+   const stride=Math.sin(walkPhase)*.48*inputAmount;
+   leftLeg.rotation.x=stride;rightLeg.rotation.x=-stride;
+   leftArm.rotation.x=-stride*.72;rightArm.rotation.x=stride*.72;
+   avatar.position.y=.035+Math.abs(Math.sin(walkPhase*2))*.055*inputAmount;
+   avatar.rotation.z+=(Math.max(-.12,Math.min(.12,-inputX*.09))-avatar.rotation.z)*Math.min(1,dt*8);
+ }else{
+   leftLeg.rotation.x+=(0-leftLeg.rotation.x)*Math.min(1,dt*10);
+   rightLeg.rotation.x+=(0-rightLeg.rotation.x)*Math.min(1,dt*10);
+   leftArm.rotation.x+=(0-leftArm.rotation.x)*Math.min(1,dt*10);
+   rightArm.rotation.x+=(0-rightArm.rotation.x)*Math.min(1,dt*10);
+   avatar.position.y+=(0-avatar.position.y)*Math.min(1,dt*10);
+ }
+ playerState.yaw=avatar.rotation.y;
+ avatar.position.x=playerState.x;avatar.position.z=playerState.z;
+}
+const hint=document.getElementById('hint');
+hint.textContent='HOTEL LOBBY • Move with the left controls • Drag the right side to look • DODGE to evade';
+view.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+ if(e.clientX<innerWidth*.36)return;
+ cameraPointer=e.pointerId;lastCameraPoint={x:e.clientX,y:e.clientY};
+ try{view.setPointerCapture(e.pointerId)}catch(_){}
+ e.preventDefault();
+});
+view.addEventListener('pointermove',e=>{
+ if(cameraPointer!==e.pointerId||!lastCameraPoint)return;
+ const dx=THREE.MathUtils.clamp(e.clientX-lastCameraPoint.x,-70,70);
+ const dy=THREE.MathUtils.clamp(e.clientY-lastCameraPoint.y,-70,70);
+ cameraYaw-=dx*cameraSensitivity;
+ cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.003,-.18,.52);
+ lastCameraPoint={x:e.clientX,y:e.clientY};e.preventDefault();
+});
+function stopCameraDrag(e){if(cameraPointer!==null&&(e.pointerId===undefined||e.pointerId===cameraPointer)){cameraPointer=null;lastCameraPoint=null;}}
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>view.addEventListener(ev,stopCameraDrag));
+addEventListener('blur',()=>{Object.keys(window.hotelKeys).forEach(k=>window.hotelKeys[k]=false);stopCameraDrag({});});
+let last=performance.now();
+function frame(now){
+ const dt=Math.min((now-last)/1000,.05);last=now;
+ movePlayer(dt);
+ // Smooth yaw/pitch targets prevent abrupt camera changes and keep player centered.
+ cameraYawTarget=cameraYaw;cameraPitchTarget=cameraPitch;
+ cameraTarget.set(playerState.x, cameraLookHeight+cameraPitchTarget*.35, playerState.z);
+ desiredCamera.set(playerState.x+Math.sin(cameraYawTarget)*cameraDistance,
+                  cameraHeight+cameraPitchTarget*3.0,
+                  playerState.z+Math.cos(cameraYawTarget)*cameraDistance);
+ desiredCamera.x=THREE.MathUtils.clamp(desiredCamera.x,-133.2,133.2);
+ desiredCamera.z=THREE.MathUtils.clamp(desiredCamera.z,-103.2,103.2);
+ if(!cameraInitialized){camera.position.copy(desiredCamera);cameraInitialized=true;}
+ camera.position.lerp(desiredCamera,1-Math.exp(-dt*cameraSmooth));
+ lookTarget.set(playerState.x-Math.sin(cameraYawTarget)*1.7,
+                1.35+cameraPitchTarget*2.1,
+                playerState.z-Math.cos(cameraYawTarget)*1.7);
+ camera.lookAt(lookTarget);
+ renderer.render(scene,camera);requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+
+
+<script>
+(()=>{const intro=document.getElementById('introScreen'),start=document.getElementById('startElevator'),status=document.getElementById('introStatus');if(!intro||!start)return;start.addEventListener('click',()=>{start.disabled=true;intro.classList.add('arriving','traveling');status.textContent='CAMERA MOVING TO THE FRONT OF THE ELEVATOR';setTimeout(()=>{status.textContent='GROUND FLOOR • ARRIVED';intro.classList.remove('traveling');intro.classList.add('opening');},2100);setTimeout(()=>{status.textContent='WELCOME TO THE GRAND ROYAL HOTEL';intro.classList.add('dismissed');},4300);setTimeout(()=>intro.remove(),5500);});})();
+</script>
+</body></html>
++money;showToast('Purchased '+name+'! Loft customization is coming soon.');});document.getElementById('shopItems').appendChild(b)});
+const windTitle=document.createElement('h3');windTitle.textContent='DODGE WIND COLOR LAB • 25 FUTURE COSMETICS';windTitle.style.cssText='color:#d8b36a;margin:18px 0 6px;text-align:center';document.getElementById('shopItems').appendChild(windTitle);
+const windGrid=document.createElement('div');windGrid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px';document.getElementById('shopItems').appendChild(windGrid);
+dodgeWindColors.forEach(([name,color])=>{const b=document.createElement('button');b.innerHTML='<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#'+color.toString(16).padStart(6,'0')+';box-shadow:0 0 10px #'+color.toString(16).padStart(6,'0')+';vertical-align:middle;margin-right:7px"></span>'+name+' — $80<span>Buy and equip this dodge trail color</span>';b.addEventListener('click',()=>{if(money<80){showToast('Not enough money for this wind color.');return}money-=80;moneyEl.textContent='
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.mode;closePanels();if(m==='lobby'){mode='lobby';buildWorld()}else{mode=m;buildWorld()}runCollisionTests();showToast(m==='lobby'?'Checked in to the lobby.':'Loaded '+m.toUpperCase()+' challenge!')}));
+canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0){const x=(e.clientX-(W-world.w*scale)/2)/scale,y=(e.clientY-(H-world.h*scale)/2)/scale;player.x=x;player.y=y;if(blocked(x,y)){player.x=500;player.y=370;showToast('That spot is blocked by a wall.')}}});
+resize();runCollisionTests();shop.style.display='none';menu.style.display='none';requestAnimationFrame(loop);window.addEventListener('resize',resize);
+})();
+</script>
+
+<!-- HOTEL_3D_REAL_SCALE: third-person 3D hotel lobby with human-scale architecture -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=> {
+'use strict';
+const oldCanvas=document.getElementById('game');
+oldCanvas.style.display='none';
+const view=document.createElement('canvas');
+view.id='hotel3d';
+view.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;touch-action:none';
+document.body.insertBefore(view,document.getElementById('hud'));
+if(!window.THREE){const h=document.getElementById('hint');h.textContent='3D scene could not load. Check your internet connection and refresh.';return;}
+const THREE=window.THREE;
+const renderer=new THREE.WebGLRenderer({canvas:view,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aaebc);scene.fog=new THREE.Fog(0x9aaebc,38,95);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);
+const hemi=new THREE.HemisphereLight(0xe7f1ff,0x4c3827,2.0);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffe0ad,2.2);sun.position.set(-12,24,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
+function mat(color,rough=.65,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});}
+const marble=mat(0xddd5c5,.23,.08),wallMat=mat(0xe5dfd2,.88),darkWood=mat(0x39271e,.48),wood=mat(0x775139,.55),brass=mat(0xb58b45,.28,.78),glass=new THREE.MeshPhysicalMaterial({color:0x9ec7d4,roughness:.12,metalness:.12,transparent:true,opacity:.34}),blue=mat(0x167fc0,.5),blueDark=mat(0x0c4f83,.55),skin=mat(0xdca47e,.65),black=mat(0x172333,.7),white=mat(0xf1eee6,.6);
+const floor=new THREE.Mesh(new THREE.BoxGeometry(270,.5,210),marble);floor.position.set(0,-.25,0);floor.receiveShadow=true;scene.add(floor);
+function box(name,x,y,z,w,h,d,m,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.name=name;o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;scene.add(o);return o;}
+function cylinder(x,y,z,r1,r2,h,m,seg=20){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
+function light(x,y,z,color=0xffd49a,intensity=180,range=13){const l=new THREE.PointLight(color,intensity,range,2);l.position.set(x,y,z);l.castShadow=true;scene.add(l);return l;}
+// Mega-lobby shell: 270m wide x 210m deep (5x each dimension), with a grand 16m ceiling.
+box('back wall',0,8,-105,270,16,.65,wallMat);
+box('left wall',-135,8,0,.65,16,210,wallMat);
+box('right wall',135,8,0,.65,16,210,wallMat);
+box('front wing left',-19,8,105,.65,16,.65,wallMat);
+box('front wing right',19,8,105,.65,16,.65,wallMat);
+box('front header',0,15.7,105,38,.6,.65,wallMat);
+box('ceiling',0,16.15,0,270,.35,210,mat(0xf0eadf,.9),false);
+// marble floor inlays and brass borders
+for(let x=-132;x<=132;x+=15){box('floor inlay',x,.012,0,.035,.018,207,brass,false);}
+for(let z=-102;z<=102;z+=15){box('floor inlay',0,.013,z,267,.018,.035,brass,false);}
+box('grand carpet',0,.025,3,17,.04,21,mat(0x273b4b,.98),false);
+box('carpet border',0,.05,-7.5,17,.04,.12,brass,false);box('carpet border',0,.05,13.5,17,.04,.12,brass,false);
+// tall marble columns at true human scale
+for(const x of [-22,-14,14,22])for(const z of [-15,0,15]){
+ cylinder(x,4,z,.62,.72,8,marble,24);cylinder(x,.22,z,.88,.88,.44,brass);cylinder(x,7.78,z,.9,.9,.44,brass);
+}
+// rear reception desk (1.15m tall), timber panels and stone counter
+box('reception base',0,.62,-15,11.5,1.24,1.8,darkWood);
+box('reception stone counter',0,1.3,-15,12,.16,2,marble);
+box('reception brass trim',0,.22,-14.06,11.6,.08,.05,brass);
+box('reception back wall feature',0,3.5,-20.55,15,4.5,.18,darkWood);
+box('hotel sign plaque',0,4.3,-20.35,10,1.1,.12,brass);
+box('hotel sign face',0,4.3,-20.26,9.7,.86,.06,darkWood);
+// sign text canvas texture
+const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanvas.height=256;const sc=signCanvas.getContext('2d');sc.fillStyle='#34251d';sc.fillRect(0,0,1024,256);sc.strokeStyle='#c49b55';sc.lineWidth=8;sc.strokeRect(15,15,994,226);sc.fillStyle='#f0d49a';sc.font='bold 72px Georgia';sc.textAlign='center';sc.fillText('THE GRAND ROYAL',512,112);sc.font='36px Georgia';sc.fillText('HOTEL  •  EST. 1928',512,174);const signTex=new THREE.CanvasTexture(signCanvas);signTex.colorSpace=THREE.SRGBColorSpace;const signMesh=new THREE.Mesh(new THREE.PlaneGeometry(9.4,.72),new THREE.MeshBasicMaterial({map:signTex}));signMesh.position.set(0,4.3,-20.21);scene.add(signMesh);
+// tall windows with mullions along both sides
+for(const side of [-1,1]){for(const z of [-85,-55,-25,5,35,65,95]){box('window glass',side*134.55,7.8,z,.06,10.8,14.3,glass,false);box('window mullion',side*134.48,7.8,z-7.15,.12,11.6,.12,brass);box('window mullion',side*134.48,7.8,z+7.15,.12,11.6,.12,brass);box('window crossbar',side*134.48,7.8,z,.12,.12,14.3,brass);}}
+ // front glass entry doors, each about 1.2m wide and 2.4m tall
+for(const x of [-2.5,0,2.5]){box('entry glass panel',x,1.3,20.62,1.12,2.6,.1,glass,false);box('entry brass stile',x+.53,1.3,20.52,.045,2.65,.06,brass,false);}
+box('entry canopy',0,2.8,20.1,9,.2,2.4,darkWood);box('entry canopy gold edge',0,2.68,19.08,9,.08,.08,brass);
+// seating clusters: chair seats ~0.48m, backs ~1m; coffee tables ~0.45m
+function sofa(x,z,rot=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);const parts=[[0,.42,0,3,.5,1.05],[0,.95,-.42,3,1.1,.22],[-1.38,.68,0,.24,.65,1.05],[1.38,.68,0,.24,.65,1.05]];for(const p of parts){const o=new THREE.Mesh(new THREE.BoxGeometry(p[3],p[4],p[5]),mat(0x315164,.9));o.position.set(p[0],p[1],p[2]);o.castShadow=true;g.add(o);}return g;}
+sofa(-12,-4,Math.PI/2);sofa(12,-4,-Math.PI/2);sofa(-12,11,Math.PI/2);sofa(12,11,-Math.PI/2);
+for(const [x,z] of [[-12,-4], [12,-4],[-12,11],[12,11]]){cylinder(x,.48,z,1.1,1.1,.14,brass,32);cylinder(x,.58,z,.95,.95,.12,marble,32);}
+ // chandelier rings and warm lamps
+for(const [x,z] of [[-10,-9],[10,-9],[0,7]]){cylinder(x,7.25,z,1.8,1.8,.12,brass,32);for(let i=0;i<8;i++){const a=i*Math.PI/4;const px=x+Math.cos(a)*1.45,pz=z+Math.sin(a)*1.45;cylinder(px,6.85,pz,.09,.09,.6,brass,12);const orb=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),mat(0xffe3a8,.2));orb.position.set(px,6.5,pz);scene.add(orb);}light(x,6.2,z,0xffd39b,250,18);}
+ // plants in brass planters
+for(const [x,z] of [[-23,-19],[23,-19],[-23,19],[23,19],[-7,-19],[7,-19]]){cylinder(x,.45,z,.7,.58,.9,brass);for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const leaf=new THREE.Mesh(new THREE.ConeGeometry(.23,2.4,7),mat(0x315b42,.9));leaf.position.set(x+Math.cos(a)*.35,1.9,z+Math.sin(a)*.35);leaf.rotation.z=Math.cos(a)*-.25;leaf.castShadow=true;scene.add(leaf);}cylinder(x,1.05,z,.16,.16,.35,mat(0x674b32));}
+// Elevator banks, check-in kiosk, and private loft entrance establish the hotel hub.
+function elevator(x){
+  box('elevator surround',x,2.05,-20.42,3.8,4.1,.38,darkWood);
+  box('elevator brass frame',x,2.05,-20.18,2.75,3.5,.12,brass);
+  box('elevator left door',x-.64,1.72,-20.08,1.24,3.05,.13,mat(0x59636a,.3,.72));
+  box('elevator right door',x+.64,1.72,-20.08,1.24,3.05,.13,mat(0x59636a,.3,.72));
+  box('elevator call panel',x+2.05,1.35,-19.95,.34,.85,.12,brass);
+  light(x,3.7,-19.2,0xffd49a,42,5);
+}
+elevator(-19); elevator(19);
+box('cash exchange kiosk base',22,.75,5,2.2,1.5,1.5,darkWood);
+box('cash exchange kiosk top',22,1.55,5,2.35,.16,1.62,brass);
+box('cash exchange screen',22,2.05,4.25,1.25,.72,.12,blueDark);
+box('loft entrance frame',22,1.9,14,3.1,3.8,.35,darkWood);
+box('loft entrance door',22,1.65,13.78,2.35,3.25,.16,wood);
+box('loft entrance plaque',22,3.45,13.66,1.55,.42,.08,brass);
+// Human-scale collision blockers. The visual meshes and these bounds share positions.
+const solidBounds=[
+  {x:-135,z:0,w:.7,d:210},{x:135,z:0,w:.7,d:210},{x:0,z:-105,w:270,d:.7}, {x:0,z:105,w:270,d:.7},
+  {x:-19,z:21,w:.7,d:.7},{x:19,z:21,w:.7,d:.7},
+  {x:0,z:-15,w:12,d:2.2},{x:-19,z:-20.1,w:4.1,d:.5},{x:19,z:-20.1,w:4.1,d:.5},
+  ...[-22,-14,14,22].flatMap(x=>[-15,0,15].map(z=>({x,z,w:1.5,d:1.5}))),
+  {x:-12,z:-4,w:3.4,d:1.6},{x:12,z:-4,w:3.4,d:1.6},
+  {x:-12,z:11,w:3.4,d:1.6},{x:12,z:11,w:3.4,d:1.6},
+  ...[[-23,-19],[23,-19],[-23,19],[23,19],[-7,-19],[7,-19]].map(([x,z])=>({x,z,w:1.35,d:1.35})),
+  {x:22,z:5,w:2.8,d:2.1},{x:22,z:14,w:3.5,d:.6}
+];
+function circleHitsBox(x,z,r,b){
+  const qx=Math.max(b.x-b.w/2,Math.min(x,b.x+b.w/2));
+  const qz=Math.max(b.z-b.d/2,Math.min(z,b.z+b.d/2));
+  return (x-qx)*(x-qx)+(z-qz)*(z-qz)<r*r;
+}
+function isBlocked(x,z){return x<-133.7||x>133.7||z<-103.7||z>103.7||solidBounds.some(b=>circleHitsBox(x,z,.38,b));}
+function nearHotelFeature(){
+  const p=modePortals.find(p=>Math.hypot(playerState.x-p.x,playerState.z-p.z)<3.4);
+  if(p)return p;
+  if(Math.hypot(playerState.x+19,playerState.z+18.5)<3.2||Math.hypot(playerState.x-19,playerState.z+18.5)<3.2)return {type:'elevator'};
+  if(Math.hypot(playerState.x-22,playerState.z-5)<3.2)return {type:'cash'};
+  if(Math.hypot(playerState.x-22,playerState.z-14)<3.2)return {type:'loft'};
+  return null;
+}
+function hotelInteract(){
+  const target=nearHotelFeature();
+  const toast=document.getElementById('toast');
+  if(!target){toast.textContent='Walk closer to an elevator, game portal, cash kiosk, or loft entrance.';toast.style.display='block';setTimeout(()=>toast.style.display='none',2200);return;}
+  if(target.type==='elevator'||target.type==='portal'||target.type==='top'||target.type==='doom'||target.type==='home'){
+    document.getElementById('menu').style.display='block';
+    document.getElementById('shop').style.display='none';
+    return;
+  }
+  const message=target.type==='cash'?'Cash exchange: your playtest wallet is shown at the top. Shop purchases use this money.':'Private loft entrance: apartment ownership, guest invites, and furniture placement are planned for the next build.';
+  toast.textContent=message;toast.style.display='block';setTimeout(()=>toast.style.display='none',2600);
+}
+const modePortals=[{x:-15,z:-7,type:'top'},{x:0,z:-7,type:'doom'},{x:15,z:-7,type:'home'}];
+const collisionStatus=document.getElementById('checks');
+const threeDCollisionPass=isBlocked(-26,0)&&isBlocked(22,5)&&!isBlocked(0,12);
+collisionStatus.textContent=threeDCollisionPass?'3D COLLISION: PASS':'3D COLLISION: CHECK';
+collisionStatus.className='status'+(threeDCollisionPass?'':' bad');
+
+document.getElementById('interact').addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();hotelInteract();},true);
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'){e.preventDefault();e.stopImmediatePropagation();hotelInteract();}},true);
+
+// Lobby mode portals become large human-height archways at the far sides
+const portalMat=[mat(0x24618a,.45,.2),mat(0x8d343c,.45,.1),mat(0x327b69,.45,.1)];
+for(let i=0;i<3;i++){const x=[-15,0,15][i];box('mode portal side',x-2.1,2,-7, .35,4, .45,brass);box('mode portal side',x+2.1,2,-7,.35,4,.45,brass);box('mode portal top',x,4,-7,4.5,.35,.45,brass);box('mode portal glow',x,1.75,-6.72,3.5,3.4,.08,portalMat[i],false);}
+// player avatar: 1.75m tall blocky human, with 0.3m shoes and realistic proportions
+const avatar=new THREE.Group();avatar.rotation.y=Math.PI;scene.add(avatar); // Start facing into the hotel, away from the screen-camera.
+function part(parent,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
+part(avatar,.46,.72,.28,blue,0,1.05,0);part(avatar,.14,.18,.16,skin,0,1.49,0);part(avatar,.42,.43,.4,skin,0,1.79,0);part(avatar,.44,.12,.42,black,0,2.06,0);
+const leftArm=new THREE.Group(),rightArm=new THREE.Group(),leftLeg=new THREE.Group(),rightLeg=new THREE.Group();
+leftArm.position.set(-.34,1.38,0);rightArm.position.set(.34,1.38,0);
+leftLeg.position.set(-.14,.72,0);rightLeg.position.set(.14,.72,0);
+avatar.add(leftArm,rightArm,leftLeg,rightLeg);
+part(leftArm,.17,.62,.18,blue,-.0,-.31,0);part(rightArm,.17,.62,.18,blue,0,-.31,0);
+part(leftLeg,.19,.72,.2,black,0,-.36,0);part(rightLeg,.19,.72,.2,black,0,-.36,0);
+part(leftLeg,.24,.14,.34,white,0,-.69,.045);part(rightLeg,.24,.14,.34,white,0,-.69,.045);
+part(avatar,.08,.1,.035,black,-.105,1.82,.205);part(avatar,.08,.1,.035,black,.105,1.82,.205);
+const playerState={x:0,z:12,yaw:0,speed:5.2};
+avatar.position.set(0,0,12);
+const colliders=[[-27,0,.6,42],[27,0,.6,42],[0,-21,54,.6],[-19,21,.6,.6],[19,21,.6,.6]];
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+const ray=new THREE.Raycaster();
+window.hotelKeys={up:false,down:false,left:false,right:false};
+let cameraYaw=0,cameraPitch=.12,cameraSensitivity=.0045,cameraPointer=null,lastCameraPoint=null;
+// Smooth, player-centered SquadWatch-style third-person follow camera.
+const cameraDistance=7.4,cameraHeight=4.1,cameraLookHeight=1.45,cameraSmooth=7.2,cameraTurnSmooth=10.5;
+let cameraYawTarget=0,cameraPitchTarget=.12,cameraInitialized=false,avatarYawTarget=0;
+let dodgeVelocity=new THREE.Vector3(),dodgeTimer=0,dodgeCooldown=0,walkPhase=0;
+const forward=new THREE.Vector3(),rightVec=new THREE.Vector3(),moveVec=new THREE.Vector3(),desiredCamera=new THREE.Vector3(),cameraTarget=new THREE.Vector3(),lookTarget=new THREE.Vector3();
+// High-speed lateral dodge with a short, punchy acceleration and visible wind streaks.
+let dodgeWindTimer=0,dodgeWindSide=0;
+const dodgeWindGroup=new THREE.Group();scene.add(dodgeWindGroup);
+const dodgeWindMaterial=new THREE.MeshBasicMaterial({color:0x9beaff,transparent:true,opacity:.72,depthWrite:false});
+const dodgeWindCoreMaterial=new THREE.MeshBasicMaterial({color:0xeafcff,transparent:true,opacity:.9,depthWrite:false});
+const dodgeWindStreaks=[];
+for(let i=0;i<13;i++){
+ const length=.65+Math.random()*1.5;
+ const streak=new THREE.Mesh(new THREE.CylinderGeometry(.012,.045,length,5),i%3===0?dodgeWindCoreMaterial:dodgeWindMaterial);
+ streak.rotation.z=Math.PI/2;streak.visible=false;dodgeWindGroup.add(streak);dodgeWindStreaks.push(streak);
+}
+function startDodge(side){
+ if(dodgeCooldown>0)return;
+ const right=new THREE.Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
+ // Fast burst: strong initial sideways impulse, then a short smooth decay.
+ dodgeVelocity.copy(right).multiplyScalar(side*27);
+ dodgeTimer=.34;dodgeCooldown=.48;
+ dodgeWindTimer=.42;dodgeWindSide=side;
+ avatar.rotation.z=-side*.24;
+ avatar.position.y=.12;
+ // Wind trails stream backward from the body opposite the dodge direction.
+ dodgeWindGroup.visible=true;
+ for(let i=0;i<dodgeWindStreaks.length;i++){
+  const streak=dodgeWindStreaks[i];
+  streak.visible=true;
+  streak.position.set(-side*(.45+Math.random()*1.5),.45+Math.random()*1.5,(Math.random()-.5)*.85);
+  streak.scale.set(1,.75+Math.random()*1.25,1);
+  streak.rotation.z=side>0?Math.PI/2:-Math.PI/2;
+ }
+}
+document.getElementById('dodgeLeft').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();startDodge(-1)});
+document.getElementById('dodgeRight').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();startDodge(1)});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();const map={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};if(map[e.key]||map[k])window.hotelKeys[map[e.key]||map[k]]=true;if(k==='q')startDodge(-1);if(k==='c')startDodge(1);});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();const map={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};if(map[e.key]||map[k])window.hotelKeys[map[e.key]||map[k]]=false;});
+document.querySelectorAll('[data-dir]').forEach(b=>{const d=b.dataset.dir;const start=e=>{e.preventDefault();window.hotelKeys[d]=true;};const stop=e=>{e.preventDefault();window.hotelKeys[d]=false;};b.addEventListener('pointerdown',start);['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>b.addEventListener(ev,stop));});
+// SquadWatch-style analog mobile movement joystick with pointer capture.
+const joystickArea=document.getElementById('joystickArea'),joystickKnob=document.getElementById('joystickKnob');
+window.hotelMove={x:0,y:0,active:false};let joystickPointer=null;
+function updateJoystick(e){const r=joystickArea.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,max=r.width*.34;let dx=e.clientX-cx,dy=e.clientY-cy;const len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max;}window.hotelMove.x=dx/max;window.hotelMove.y=dy/max;joystickKnob.style.left=(50+window.hotelMove.x*34)+'%';joystickKnob.style.top=(50+window.hotelMove.y*34)+'%';}
+joystickArea.addEventListener('pointerdown',e=>{e.preventDefault();joystickPointer=e.pointerId;window.hotelMove.active=true;joystickArea.setPointerCapture(e.pointerId);updateJoystick(e);});
+joystickArea.addEventListener('pointermove',e=>{if(e.pointerId===joystickPointer){e.preventDefault();updateJoystick(e);}});
+function releaseJoystick(e){if(joystickPointer!==null&&(e.pointerId===undefined||e.pointerId===joystickPointer)){joystickPointer=null;window.hotelMove.x=0;window.hotelMove.y=0;window.hotelMove.active=false;joystickKnob.style.left='50%';joystickKnob.style.top='50%';}}
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>joystickArea.addEventListener(ev,releaseJoystick));
+function movePlayer(dt){
+ const inputX=window.hotelMove.active?window.hotelMove.x:(window.hotelKeys.right?1:0)-(window.hotelKeys.left?1:0);
+ const inputY=window.hotelMove.active?window.hotelMove.y:(window.hotelKeys.down?1:0)-(window.hotelKeys.up?1:0);
+ const inputMagnitude=Math.hypot(inputX,inputY);
+ const analogX=inputX,analogY=inputY;
+ forward.set(-Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
+ rightVec.set(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
+ moveVec.copy(forward).multiplyScalar(-analogY).addScaledVector(rightVec,analogX);
+ const inputAmount=Math.min(1,moveVec.length());
+ if(moveVec.lengthSq()>1)moveVec.normalize();
+ const speed=playerState.speed*(dodgeTimer>0?1.04:1);
+ const step=moveVec.clone().multiplyScalar(speed*dt);
+ step.addScaledVector(dodgeVelocity,dt);
+ const previousX=playerState.x,previousZ=playerState.z;
+ const nextX=playerState.x+step.x,nextZ=playerState.z+step.z;
+ // Resolve each axis independently so the avatar slides along walls instead of sticking.
+ if(!isBlocked(nextX,playerState.z))playerState.x=nextX;
+ if(!isBlocked(playerState.x,nextZ))playerState.z=nextZ;
+ if(dodgeTimer>0){dodgeTimer=Math.max(0,dodgeTimer-dt);dodgeVelocity.multiplyScalar(Math.exp(-dt*5.2));}
+ else{dodgeVelocity.set(0,0,0);avatar.rotation.z+=(0-avatar.rotation.z)*Math.min(1,dt*10);}
+ // Animate wind gust streaks from the avatar in the direction of the lateral burst.
+ if(dodgeWindTimer>0){
+  dodgeWindTimer=Math.max(0,dodgeWindTimer-dt);
+  dodgeWindGroup.position.set(playerState.x,0,playerState.z);
+  dodgeWindGroup.rotation.y=cameraYaw;
+  const fade=Math.min(1,dodgeWindTimer/.16);
+  dodgeWindStreaks.forEach((streak,i)=>{
+   streak.visible=true;
+   streak.material.opacity=(i%3===0?.9:.68)*fade;
+   streak.position.x-=dodgeWindSide*dt*(8+i*.45);
+   streak.scale.y=Math.max(.15,fade);
+  });
+ }else{dodgeWindGroup.visible=false;dodgeWindStreaks.forEach(s=>s.visible=false);}
+ dodgeCooldown=Math.max(0,dodgeCooldown-dt);
+ // Keep the avatar facing the direction the camera looks, just like SquadWatch.
+ // Camera yaw changes from right-thumb dragging; the body smoothly follows even while idle.
+ avatarYawTarget=cameraYaw+Math.PI; // Turn the avatar's face away from the camera so the view is behind the character.
+ const facingDelta=Math.atan2(Math.sin(avatarYawTarget-avatar.rotation.y),Math.cos(avatarYawTarget-avatar.rotation.y));
+ avatar.rotation.y+=facingDelta*(1-Math.exp(-dt*cameraTurnSmooth));
+ if(inputAmount>.05){
+   walkPhase+=dt*10*(.5+inputAmount*.5);
+   const stride=Math.sin(walkPhase)*.48*inputAmount;
+   leftLeg.rotation.x=stride;rightLeg.rotation.x=-stride;
+   leftArm.rotation.x=-stride*.72;rightArm.rotation.x=stride*.72;
+   avatar.position.y=.035+Math.abs(Math.sin(walkPhase*2))*.055*inputAmount;
+   avatar.rotation.z+=(Math.max(-.12,Math.min(.12,-inputX*.09))-avatar.rotation.z)*Math.min(1,dt*8);
+ }else{
+   leftLeg.rotation.x+=(0-leftLeg.rotation.x)*Math.min(1,dt*10);
+   rightLeg.rotation.x+=(0-rightLeg.rotation.x)*Math.min(1,dt*10);
+   leftArm.rotation.x+=(0-leftArm.rotation.x)*Math.min(1,dt*10);
+   rightArm.rotation.x+=(0-rightArm.rotation.x)*Math.min(1,dt*10);
+   avatar.position.y+=(0-avatar.position.y)*Math.min(1,dt*10);
+ }
+ playerState.yaw=avatar.rotation.y;
+ avatar.position.x=playerState.x;avatar.position.z=playerState.z;
+}
+const hint=document.getElementById('hint');
+hint.textContent='HOTEL LOBBY • Move with the left controls • Drag the right side to look • DODGE to evade';
+view.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+ if(e.clientX<innerWidth*.36)return;
+ cameraPointer=e.pointerId;lastCameraPoint={x:e.clientX,y:e.clientY};
+ try{view.setPointerCapture(e.pointerId)}catch(_){}
+ e.preventDefault();
+});
+view.addEventListener('pointermove',e=>{
+ if(cameraPointer!==e.pointerId||!lastCameraPoint)return;
+ const dx=THREE.MathUtils.clamp(e.clientX-lastCameraPoint.x,-70,70);
+ const dy=THREE.MathUtils.clamp(e.clientY-lastCameraPoint.y,-70,70);
+ cameraYaw-=dx*cameraSensitivity;
+ cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.003,-.18,.52);
+ lastCameraPoint={x:e.clientX,y:e.clientY};e.preventDefault();
+});
+function stopCameraDrag(e){if(cameraPointer!==null&&(e.pointerId===undefined||e.pointerId===cameraPointer)){cameraPointer=null;lastCameraPoint=null;}}
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>view.addEventListener(ev,stopCameraDrag));
+addEventListener('blur',()=>{Object.keys(window.hotelKeys).forEach(k=>window.hotelKeys[k]=false);stopCameraDrag({});});
+let last=performance.now();
+function frame(now){
+ const dt=Math.min((now-last)/1000,.05);last=now;
+ movePlayer(dt);
+ // Smooth yaw/pitch targets prevent abrupt camera changes and keep player centered.
+ cameraYawTarget=cameraYaw;cameraPitchTarget=cameraPitch;
+ cameraTarget.set(playerState.x, cameraLookHeight+cameraPitchTarget*.35, playerState.z);
+ desiredCamera.set(playerState.x+Math.sin(cameraYawTarget)*cameraDistance,
+                  cameraHeight+cameraPitchTarget*3.0,
+                  playerState.z+Math.cos(cameraYawTarget)*cameraDistance);
+ desiredCamera.x=THREE.MathUtils.clamp(desiredCamera.x,-133.2,133.2);
+ desiredCamera.z=THREE.MathUtils.clamp(desiredCamera.z,-103.2,103.2);
+ if(!cameraInitialized){camera.position.copy(desiredCamera);cameraInitialized=true;}
+ camera.position.lerp(desiredCamera,1-Math.exp(-dt*cameraSmooth));
+ lookTarget.set(playerState.x-Math.sin(cameraYawTarget)*1.7,
+                1.35+cameraPitchTarget*2.1,
+                playerState.z-Math.cos(cameraYawTarget)*1.7);
+ camera.lookAt(lookTarget);
+ renderer.render(scene,camera);requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+
+
+<script>
+(()=>{const intro=document.getElementById('introScreen'),start=document.getElementById('startElevator'),status=document.getElementById('introStatus');if(!intro||!start)return;start.addEventListener('click',()=>{start.disabled=true;intro.classList.add('arriving','traveling');status.textContent='CAMERA MOVING TO THE FRONT OF THE ELEVATOR';setTimeout(()=>{status.textContent='GROUND FLOOR • ARRIVED';intro.classList.remove('traveling');intro.classList.add('opening');},2100);setTimeout(()=>{status.textContent='WELCOME TO THE GRAND ROYAL HOTEL';intro.classList.add('dismissed');},4300);setTimeout(()=>intro.remove(),5500);});})();
+</script>
+</body></html>
++money;if(window.applyDodgeWindColor)window.applyDodgeWindColor(color);showToast(name+' dodge wind equipped!');});windGrid.appendChild(b)});
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.mode;closePanels();if(m==='lobby'){mode='lobby';buildWorld()}else{mode=m;buildWorld()}runCollisionTests();showToast(m==='lobby'?'Checked in to the lobby.':'Loaded '+m.toUpperCase()+' challenge!')}));
+canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0){const x=(e.clientX-(W-world.w*scale)/2)/scale,y=(e.clientY-(H-world.h*scale)/2)/scale;player.x=x;player.y=y;if(blocked(x,y)){player.x=500;player.y=370;showToast('That spot is blocked by a wall.')}}});
+resize();runCollisionTests();shop.style.display='none';menu.style.display='none';requestAnimationFrame(loop);window.addEventListener('resize',resize);
+})();
+</script>
+
+<!-- HOTEL_3D_REAL_SCALE: third-person 3D hotel lobby with human-scale architecture -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=> {
+'use strict';
+const oldCanvas=document.getElementById('game');
+oldCanvas.style.display='none';
+const view=document.createElement('canvas');
+view.id='hotel3d';
+view.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;touch-action:none';
+document.body.insertBefore(view,document.getElementById('hud'));
+if(!window.THREE){const h=document.getElementById('hint');h.textContent='3D scene could not load. Check your internet connection and refresh.';return;}
+const THREE=window.THREE;
+const renderer=new THREE.WebGLRenderer({canvas:view,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aaebc);scene.fog=new THREE.Fog(0x9aaebc,38,95);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);
+const hemi=new THREE.HemisphereLight(0xe7f1ff,0x4c3827,2.0);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffe0ad,2.2);sun.position.set(-12,24,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
+function mat(color,rough=.65,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});}
+const marble=mat(0xddd5c5,.23,.08),wallMat=mat(0xe5dfd2,.88),darkWood=mat(0x39271e,.48),wood=mat(0x775139,.55),brass=mat(0xb58b45,.28,.78),glass=new THREE.MeshPhysicalMaterial({color:0x9ec7d4,roughness:.12,metalness:.12,transparent:true,opacity:.34}),blue=mat(0x167fc0,.5),blueDark=mat(0x0c4f83,.55),skin=mat(0xdca47e,.65),black=mat(0x172333,.7),white=mat(0xf1eee6,.6);
+const floor=new THREE.Mesh(new THREE.BoxGeometry(270,.5,210),marble);floor.position.set(0,-.25,0);floor.receiveShadow=true;scene.add(floor);
+function box(name,x,y,z,w,h,d,m,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.name=name;o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;scene.add(o);return o;}
+function cylinder(x,y,z,r1,r2,h,m,seg=20){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
+function light(x,y,z,color=0xffd49a,intensity=180,range=13){const l=new THREE.PointLight(color,intensity,range,2);l.position.set(x,y,z);l.castShadow=true;scene.add(l);return l;}
+// Mega-lobby shell: 270m wide x 210m deep (5x each dimension), with a grand 16m ceiling.
+box('back wall',0,8,-105,270,16,.65,wallMat);
+box('left wall',-135,8,0,.65,16,210,wallMat);
+box('right wall',135,8,0,.65,16,210,wallMat);
+box('front wing left',-19,8,105,.65,16,.65,wallMat);
+box('front wing right',19,8,105,.65,16,.65,wallMat);
+box('front header',0,15.7,105,38,.6,.65,wallMat);
+box('ceiling',0,16.15,0,270,.35,210,mat(0xf0eadf,.9),false);
+// marble floor inlays and brass borders
+for(let x=-132;x<=132;x+=15){box('floor inlay',x,.012,0,.035,.018,207,brass,false);}
+for(let z=-102;z<=102;z+=15){box('floor inlay',0,.013,z,267,.018,.035,brass,false);}
+box('grand carpet',0,.025,3,17,.04,21,mat(0x273b4b,.98),false);
+box('carpet border',0,.05,-7.5,17,.04,.12,brass,false);box('carpet border',0,.05,13.5,17,.04,.12,brass,false);
+// tall marble columns at true human scale
+for(const x of [-22,-14,14,22])for(const z of [-15,0,15]){
+ cylinder(x,4,z,.62,.72,8,marble,24);cylinder(x,.22,z,.88,.88,.44,brass);cylinder(x,7.78,z,.9,.9,.44,brass);
+}
+// rear reception desk (1.15m tall), timber panels and stone counter
+box('reception base',0,.62,-15,11.5,1.24,1.8,darkWood);
+box('reception stone counter',0,1.3,-15,12,.16,2,marble);
+box('reception brass trim',0,.22,-14.06,11.6,.08,.05,brass);
+box('reception back wall feature',0,3.5,-20.55,15,4.5,.18,darkWood);
+// Lobby receptionist Khloe: a polished, stylish hotel staff character standing behind the real check-in desk.
+{
+ const khloe=new THREE.Group();khloe.name='Khloe - Lobby Receptionist';khloe.position.set(0,0,-16.05);scene.add(khloe);
+ const piece=(name,w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.name=name;o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;khloe.add(o);return o;};
+ const khloeSkin=mat(0x75442e,.72),khloeHair=mat(0x171014,.58),khloeUniform=mat(0x171d27,.5),khloeGold=mat(0xc7a15d,.3,.65),khloeBlouse=mat(0xf2e9da,.6),khloeLip=mat(0x9b3e48,.65);
+ // Legs and tailored black uniform skirt/trousers, kept visible just above the desk.
+ piece('Khloe uniform lower body',.62,.62,.34,khloeUniform,0,1.02,0);
+ piece('Khloe left leg',.2,.72,.22,khloeUniform,-.16,.43,0);piece('Khloe right leg',.2,.72,.22,khloeUniform,.16,.43,0);
+ piece('Khloe left shoe',.24,.12,.38,black,-.16,.08,.05);piece('Khloe right shoe',.24,.12,.38,black,.16,.08,.05);
+ piece('Khloe fitted blazer',.72,.78,.38,khloeUniform,0,1.72,0);
+ piece('Khloe ivory blouse',.25,.56,.405,khloeBlouse,0,1.78,.015);
+ piece('Khloe gold neck scarf',.12,.42,.43,khloeGold,0,1.72,.025);
+ piece('Khloe left sleeve',.19,.72,.22,khloeUniform,-.46,1.67,0);piece('Khloe right sleeve',.19,.72,.22,khloeUniform,.46,1.67,0);
+ piece('Khloe left hand',.16,.2,.18,khloeSkin,-.46,1.27,.02);piece('Khloe right hand',.16,.2,.18,khloeSkin,.46,1.27,.02);
+ piece('Khloe neck',.2,.2,.2,khloeSkin,0,2.15,0);
+ piece('Khloe face',.42,.48,.38,khloeSkin,0,2.46,.015);
+ piece('Khloe eyes',.27,.035,.025,black,0,2.51,.21);
+ piece('Khloe smile',.13,.025,.025,khloeLip,0,2.34,.215);
+ piece('Khloe long styled hair',.48,.56,.42,khloeHair,0,2.61,-.035);
+ piece('Khloe hair side sweep',.5,.22,.43,khloeHair,0,2.82,.015);
+ piece('Khloe name badge',.16,.09,.035,khloeGold,.23,1.88,.215);
+ const nameCanvas=document.createElement('canvas');nameCanvas.width=512;nameCanvas.height=128;const ctx=nameCanvas.getContext('2d');ctx.fillStyle='#211a14';ctx.fillRect(0,0,512,128);ctx.strokeStyle='#c7a15d';ctx.lineWidth=8;ctx.strokeRect(5,5,502,118);ctx.fillStyle='#f3dfb5';ctx.font='bold 58px Georgia';ctx.textAlign='center';ctx.fillText('KHLOE • RECEPTION',256,83);const nameTex=new THREE.CanvasTexture(nameCanvas);nameTex.colorSpace=THREE.SRGBColorSpace;const namePlate=new THREE.Mesh(new THREE.PlaneGeometry(4.8,.72),new THREE.MeshBasicMaterial({map:nameTex,transparent:true}));namePlate.position.set(0,4.35,-20.42);scene.add(namePlate);
+}
+
+box('hotel sign plaque',0,4.3,-20.35,10,1.1,.12,brass);
+box('hotel sign face',0,4.3,-20.26,9.7,.86,.06,darkWood);
+// sign text canvas texture
+const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanvas.height=256;const sc=signCanvas.getContext('2d');sc.fillStyle='#34251d';sc.fillRect(0,0,1024,256);sc.strokeStyle='#c49b55';sc.lineWidth=8;sc.strokeRect(15,15,994,226);sc.fillStyle='#f0d49a';sc.font='bold 72px Georgia';sc.textAlign='center';sc.fillText('THE GRAND ROYAL',512,112);sc.font='36px Georgia';sc.fillText('HOTEL  •  EST. 1928',512,174);const signTex=new THREE.CanvasTexture(signCanvas);signTex.colorSpace=THREE.SRGBColorSpace;const signMesh=new THREE.Mesh(new THREE.PlaneGeometry(9.4,.72),new THREE.MeshBasicMaterial({map:signTex}));signMesh.position.set(0,4.3,-20.21);scene.add(signMesh);
+// tall windows with mullions along both sides
+for(const side of [-1,1]){for(const z of [-85,-55,-25,5,35,65,95]){box('window glass',side*134.55,7.8,z,.06,10.8,14.3,glass,false);box('window mullion',side*134.48,7.8,z-7.15,.12,11.6,.12,brass);box('window mullion',side*134.48,7.8,z+7.15,.12,11.6,.12,brass);box('window crossbar',side*134.48,7.8,z,.12,.12,14.3,brass);}}
+ // front glass entry doors, each about 1.2m wide and 2.4m tall
+for(const x of [-2.5,0,2.5]){box('entry glass panel',x,1.3,20.62,1.12,2.6,.1,glass,false);box('entry brass stile',x+.53,1.3,20.52,.045,2.65,.06,brass,false);}
+box('entry canopy',0,2.8,20.1,9,.2,2.4,darkWood);box('entry canopy gold edge',0,2.68,19.08,9,.08,.08,brass);
+// seating clusters: chair seats ~0.48m, backs ~1m; coffee tables ~0.45m
+function sofa(x,z,rot=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);const parts=[[0,.42,0,3,.5,1.05],[0,.95,-.42,3,1.1,.22],[-1.38,.68,0,.24,.65,1.05],[1.38,.68,0,.24,.65,1.05]];for(const p of parts){const o=new THREE.Mesh(new THREE.BoxGeometry(p[3],p[4],p[5]),mat(0x315164,.9));o.position.set(p[0],p[1],p[2]);o.castShadow=true;g.add(o);}return g;}
+sofa(-12,-4,Math.PI/2);sofa(12,-4,-Math.PI/2);sofa(-12,11,Math.PI/2);sofa(12,11,-Math.PI/2);
+for(const [x,z] of [[-12,-4], [12,-4],[-12,11],[12,11]]){cylinder(x,.48,z,1.1,1.1,.14,brass,32);cylinder(x,.58,z,.95,.95,.12,marble,32);}
+ // chandelier rings and warm lamps
+for(const [x,z] of [[-10,-9],[10,-9],[0,7]]){cylinder(x,7.25,z,1.8,1.8,.12,brass,32);for(let i=0;i<8;i++){const a=i*Math.PI/4;const px=x+Math.cos(a)*1.45,pz=z+Math.sin(a)*1.45;cylinder(px,6.85,pz,.09,.09,.6,brass,12);const orb=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),mat(0xffe3a8,.2));orb.position.set(px,6.5,pz);scene.add(orb);}light(x,6.2,z,0xffd39b,250,18);}
+ // plants in brass planters
+for(const [x,z] of [[-23,-19],[23,-19],[-23,19],[23,19],[-7,-19],[7,-19]]){cylinder(x,.45,z,.7,.58,.9,brass);for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const leaf=new THREE.Mesh(new THREE.ConeGeometry(.23,2.4,7),mat(0x315b42,.9));leaf.position.set(x+Math.cos(a)*.35,1.9,z+Math.sin(a)*.35);leaf.rotation.z=Math.cos(a)*-.25;leaf.castShadow=true;scene.add(leaf);}cylinder(x,1.05,z,.16,.16,.35,mat(0x674b32));}
+// Elevator banks, check-in kiosk, and private loft entrance establish the hotel hub.
+function elevator(x){
+  box('elevator surround',x,2.05,-20.42,3.8,4.1,.38,darkWood);
+  box('elevator brass frame',x,2.05,-20.18,2.75,3.5,.12,brass);
+  box('elevator left door',x-.64,1.72,-20.08,1.24,3.05,.13,mat(0x59636a,.3,.72));
+  box('elevator right door',x+.64,1.72,-20.08,1.24,3.05,.13,mat(0x59636a,.3,.72));
+  box('elevator call panel',x+2.05,1.35,-19.95,.34,.85,.12,brass);
+  light(x,3.7,-19.2,0xffd49a,42,5);
+}
+elevator(-19); elevator(19);
+box('cash exchange kiosk base',22,.75,5,2.2,1.5,1.5,darkWood);
+box('cash exchange kiosk top',22,1.55,5,2.35,.16,1.62,brass);
+box('cash exchange screen',22,2.05,4.25,1.25,.72,.12,blueDark);
+box('loft entrance frame',22,1.9,14,3.1,3.8,.35,darkWood);
+box('loft entrance door',22,1.65,13.78,2.35,3.25,.16,wood);
+box('loft entrance plaque',22,3.45,13.66,1.55,.42,.08,brass);
+// Human-scale collision blockers. The visual meshes and these bounds share positions.
+const solidBounds=[
+  {x:-135,z:0,w:.7,d:210},{x:135,z:0,w:.7,d:210},{x:0,z:-105,w:270,d:.7}, {x:0,z:105,w:270,d:.7},
+  {x:-19,z:21,w:.7,d:.7},{x:19,z:21,w:.7,d:.7},
+  {x:0,z:-15,w:12,d:2.2},{x:-19,z:-20.1,w:4.1,d:.5},{x:19,z:-20.1,w:4.1,d:.5},
+  ...[-22,-14,14,22].flatMap(x=>[-15,0,15].map(z=>({x,z,w:1.5,d:1.5}))),
+  {x:-12,z:-4,w:3.4,d:1.6},{x:12,z:-4,w:3.4,d:1.6},
+  {x:-12,z:11,w:3.4,d:1.6},{x:12,z:11,w:3.4,d:1.6},
+  ...[[-23,-19],[23,-19],[-23,19],[23,19],[-7,-19],[7,-19]].map(([x,z])=>({x,z,w:1.35,d:1.35})),
+  {x:22,z:5,w:2.8,d:2.1},{x:22,z:14,w:3.5,d:.6}
+];
+function circleHitsBox(x,z,r,b){
+  const qx=Math.max(b.x-b.w/2,Math.min(x,b.x+b.w/2));
+  const qz=Math.max(b.z-b.d/2,Math.min(z,b.z+b.d/2));
+  return (x-qx)*(x-qx)+(z-qz)*(z-qz)<r*r;
+}
+function isBlocked(x,z){return x<-133.7||x>133.7||z<-103.7||z>103.7||solidBounds.some(b=>circleHitsBox(x,z,.38,b));}
+function nearHotelFeature(){
+  const p=modePortals.find(p=>Math.hypot(playerState.x-p.x,playerState.z-p.z)<3.4);
+  if(p)return p;
+  if(Math.hypot(playerState.x+19,playerState.z+18.5)<3.2||Math.hypot(playerState.x-19,playerState.z+18.5)<3.2)return {type:'elevator'};
+  if(Math.hypot(playerState.x-22,playerState.z-5)<3.2)return {type:'cash'};
+  if(Math.hypot(playerState.x-22,playerState.z-14)<3.2)return {type:'loft'};
+  return null;
+}
+function hotelInteract(){
+  const target=nearHotelFeature();
+  const toast=document.getElementById('toast');
+  if(!target){toast.textContent='Walk closer to an elevator, game portal, cash kiosk, or loft entrance.';toast.style.display='block';setTimeout(()=>toast.style.display='none',2200);return;}
+  if(target.type==='elevator'||target.type==='portal'||target.type==='top'||target.type==='doom'||target.type==='home'){
+    document.getElementById('menu').style.display='block';
+    document.getElementById('shop').style.display='none';
+    return;
+  }
+  const message=target.type==='cash'?'Cash exchange: your playtest wallet is shown at the top. Shop purchases use this money.':'Private loft entrance: apartment ownership, guest invites, and furniture placement are planned for the next build.';
+  toast.textContent=message;toast.style.display='block';setTimeout(()=>toast.style.display='none',2600);
+}
+const modePortals=[{x:-15,z:-7,type:'top'},{x:0,z:-7,type:'doom'},{x:15,z:-7,type:'home'}];
+const collisionStatus=document.getElementById('checks');
+const threeDCollisionPass=isBlocked(-26,0)&&isBlocked(22,5)&&!isBlocked(0,12);
+collisionStatus.textContent=threeDCollisionPass?'3D COLLISION: PASS':'3D COLLISION: CHECK';
+collisionStatus.className='status'+(threeDCollisionPass?'':' bad');
+
+document.getElementById('interact').addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();hotelInteract();},true);
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'){e.preventDefault();e.stopImmediatePropagation();hotelInteract();}},true);
+
+// Lobby mode portals become large human-height archways at the far sides
+const portalMat=[mat(0x24618a,.45,.2),mat(0x8d343c,.45,.1),mat(0x327b69,.45,.1)];
+for(let i=0;i<3;i++){const x=[-15,0,15][i];box('mode portal side',x-2.1,2,-7, .35,4, .45,brass);box('mode portal side',x+2.1,2,-7,.35,4,.45,brass);box('mode portal top',x,4,-7,4.5,.35,.45,brass);box('mode portal glow',x,1.75,-6.72,3.5,3.4,.08,portalMat[i],false);}
+// player avatar: 1.75m tall blocky human, with 0.3m shoes and realistic proportions
+const avatar=new THREE.Group();avatar.rotation.y=Math.PI;scene.add(avatar); // Start facing into the hotel, away from the screen-camera.
+function part(parent,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
+part(avatar,.46,.72,.28,blue,0,1.05,0);part(avatar,.14,.18,.16,skin,0,1.49,0);part(avatar,.42,.43,.4,skin,0,1.79,0);part(avatar,.44,.12,.42,black,0,2.06,0);
+const leftArm=new THREE.Group(),rightArm=new THREE.Group(),leftLeg=new THREE.Group(),rightLeg=new THREE.Group();
+leftArm.position.set(-.34,1.38,0);rightArm.position.set(.34,1.38,0);
+leftLeg.position.set(-.14,.72,0);rightLeg.position.set(.14,.72,0);
+avatar.add(leftArm,rightArm,leftLeg,rightLeg);
+part(leftArm,.17,.62,.18,blue,-.0,-.31,0);part(rightArm,.17,.62,.18,blue,0,-.31,0);
+part(leftLeg,.19,.72,.2,black,0,-.36,0);part(rightLeg,.19,.72,.2,black,0,-.36,0);
+part(leftLeg,.24,.14,.34,white,0,-.69,.045);part(rightLeg,.24,.14,.34,white,0,-.69,.045);
+part(avatar,.08,.1,.035,black,-.105,1.82,.205);part(avatar,.08,.1,.035,black,.105,1.82,.205);
+const playerState={x:0,z:12,yaw:0,speed:5.2};
+avatar.position.set(0,0,12);
+const colliders=[[-27,0,.6,42],[27,0,.6,42],[0,-21,54,.6],[-19,21,.6,.6],[19,21,.6,.6]];
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+const ray=new THREE.Raycaster();
+window.hotelKeys={up:false,down:false,left:false,right:false};
+let cameraYaw=0,cameraPitch=.12,cameraSensitivity=.0045,cameraPointer=null,lastCameraPoint=null;
+// Smooth, player-centered SquadWatch-style third-person follow camera.
+const cameraDistance=7.4,cameraHeight=4.1,cameraLookHeight=1.45,cameraSmooth=7.2,cameraTurnSmooth=10.5;
+let cameraYawTarget=0,cameraPitchTarget=.12,cameraInitialized=false,avatarYawTarget=0;
+let dodgeVelocity=new THREE.Vector3(),dodgeTimer=0,dodgeCooldown=0,walkPhase=0;
+const forward=new THREE.Vector3(),rightVec=new THREE.Vector3(),moveVec=new THREE.Vector3(),desiredCamera=new THREE.Vector3(),cameraTarget=new THREE.Vector3(),lookTarget=new THREE.Vector3();
+// High-speed lateral dodge with a short, punchy acceleration and visible wind streaks.
+let dodgeWindTimer=0,dodgeWindSide=0;
+const dodgeWindGroup=new THREE.Group();scene.add(dodgeWindGroup);
+const dodgeWindMaterial=new THREE.MeshBasicMaterial({color:0x9beaff,transparent:true,opacity:.72,depthWrite:false});
+const dodgeWindCoreMaterial=new THREE.MeshBasicMaterial({color:0xeafcff,transparent:true,opacity:.9,depthWrite:false});
+const dodgeWindStreaks=[];
+for(let i=0;i<13;i++){
+ const length=.65+Math.random()*1.5;
+ const streak=new THREE.Mesh(new THREE.CylinderGeometry(.012,.045,length,5),i%3===0?dodgeWindCoreMaterial:dodgeWindMaterial);
+ streak.rotation.z=Math.PI/2;streak.visible=false;dodgeWindGroup.add(streak);dodgeWindStreaks.push(streak);
+}
+function startDodge(side){
+ if(dodgeCooldown>0)return;
+ const right=new THREE.Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
+ // Fast burst: strong initial sideways impulse, then a short smooth decay.
+ dodgeVelocity.copy(right).multiplyScalar(side*27);
+ dodgeTimer=.34;dodgeCooldown=.48;
+ dodgeWindTimer=.42;dodgeWindSide=side;
+ avatar.rotation.z=-side*.24;
+ avatar.position.y=.12;
+ // Wind trails stream backward from the body opposite the dodge direction.
+ dodgeWindGroup.visible=true;
+ for(let i=0;i<dodgeWindStreaks.length;i++){
+  const streak=dodgeWindStreaks[i];
+  streak.visible=true;
+  streak.position.set(-side*(.45+Math.random()*1.5),.45+Math.random()*1.5,(Math.random()-.5)*.85);
+  streak.scale.set(1,.75+Math.random()*1.25,1);
+  streak.rotation.z=side>0?Math.PI/2:-Math.PI/2;
+ }
+}
+document.getElementById('dodgeLeft').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();startDodge(-1)});
+document.getElementById('dodgeRight').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();startDodge(1)});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();const map={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};if(map[e.key]||map[k])window.hotelKeys[map[e.key]||map[k]]=true;if(k==='q')startDodge(-1);if(k==='c')startDodge(1);});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();const map={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};if(map[e.key]||map[k])window.hotelKeys[map[e.key]||map[k]]=false;});
+document.querySelectorAll('[data-dir]').forEach(b=>{const d=b.dataset.dir;const start=e=>{e.preventDefault();window.hotelKeys[d]=true;};const stop=e=>{e.preventDefault();window.hotelKeys[d]=false;};b.addEventListener('pointerdown',start);['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>b.addEventListener(ev,stop));});
+// SquadWatch-style analog mobile movement joystick with pointer capture.
+const joystickArea=document.getElementById('joystickArea'),joystickKnob=document.getElementById('joystickKnob');
+window.hotelMove={x:0,y:0,active:false};let joystickPointer=null;
+function updateJoystick(e){const r=joystickArea.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,max=r.width*.34;let dx=e.clientX-cx,dy=e.clientY-cy;const len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max;}window.hotelMove.x=dx/max;window.hotelMove.y=dy/max;joystickKnob.style.left=(50+window.hotelMove.x*34)+'%';joystickKnob.style.top=(50+window.hotelMove.y*34)+'%';}
+joystickArea.addEventListener('pointerdown',e=>{e.preventDefault();joystickPointer=e.pointerId;window.hotelMove.active=true;joystickArea.setPointerCapture(e.pointerId);updateJoystick(e);});
+joystickArea.addEventListener('pointermove',e=>{if(e.pointerId===joystickPointer){e.preventDefault();updateJoystick(e);}});
+function releaseJoystick(e){if(joystickPointer!==null&&(e.pointerId===undefined||e.pointerId===joystickPointer)){joystickPointer=null;window.hotelMove.x=0;window.hotelMove.y=0;window.hotelMove.active=false;joystickKnob.style.left='50%';joystickKnob.style.top='50%';}}
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>joystickArea.addEventListener(ev,releaseJoystick));
+function movePlayer(dt){
+ const inputX=window.hotelMove.active?window.hotelMove.x:(window.hotelKeys.right?1:0)-(window.hotelKeys.left?1:0);
+ const inputY=window.hotelMove.active?window.hotelMove.y:(window.hotelKeys.down?1:0)-(window.hotelKeys.up?1:0);
+ const inputMagnitude=Math.hypot(inputX,inputY);
+ const analogX=inputX,analogY=inputY;
+ forward.set(-Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
+ rightVec.set(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
+ moveVec.copy(forward).multiplyScalar(-analogY).addScaledVector(rightVec,analogX);
+ const inputAmount=Math.min(1,moveVec.length());
+ if(moveVec.lengthSq()>1)moveVec.normalize();
+ const speed=playerState.speed*(dodgeTimer>0?1.04:1);
+ const step=moveVec.clone().multiplyScalar(speed*dt);
+ step.addScaledVector(dodgeVelocity,dt);
+ const previousX=playerState.x,previousZ=playerState.z;
+ const nextX=playerState.x+step.x,nextZ=playerState.z+step.z;
+ // Resolve each axis independently so the avatar slides along walls instead of sticking.
+ if(!isBlocked(nextX,playerState.z))playerState.x=nextX;
+ if(!isBlocked(playerState.x,nextZ))playerState.z=nextZ;
+ if(dodgeTimer>0){dodgeTimer=Math.max(0,dodgeTimer-dt);dodgeVelocity.multiplyScalar(Math.exp(-dt*5.2));}
+ else{dodgeVelocity.set(0,0,0);avatar.rotation.z+=(0-avatar.rotation.z)*Math.min(1,dt*10);}
+ // Animate wind gust streaks from the avatar in the direction of the lateral burst.
+ if(dodgeWindTimer>0){
+  dodgeWindTimer=Math.max(0,dodgeWindTimer-dt);
+  dodgeWindGroup.position.set(playerState.x,0,playerState.z);
+  dodgeWindGroup.rotation.y=cameraYaw;
+  const fade=Math.min(1,dodgeWindTimer/.16);
+  dodgeWindStreaks.forEach((streak,i)=>{
+   streak.visible=true;
+   streak.material.opacity=(i%3===0?.9:.68)*fade;
+   streak.position.x-=dodgeWindSide*dt*(8+i*.45);
+   streak.scale.y=Math.max(.15,fade);
+  });
+ }else{dodgeWindGroup.visible=false;dodgeWindStreaks.forEach(s=>s.visible=false);}
+ dodgeCooldown=Math.max(0,dodgeCooldown-dt);
+ // Keep the avatar facing the direction the camera looks, just like SquadWatch.
+ // Camera yaw changes from right-thumb dragging; the body smoothly follows even while idle.
+ avatarYawTarget=cameraYaw+Math.PI; // Turn the avatar's face away from the camera so the view is behind the character.
+ const facingDelta=Math.atan2(Math.sin(avatarYawTarget-avatar.rotation.y),Math.cos(avatarYawTarget-avatar.rotation.y));
+ avatar.rotation.y+=facingDelta*(1-Math.exp(-dt*cameraTurnSmooth));
+ if(inputAmount>.05){
+   walkPhase+=dt*10*(.5+inputAmount*.5);
+   const stride=Math.sin(walkPhase)*.48*inputAmount;
+   leftLeg.rotation.x=stride;rightLeg.rotation.x=-stride;
+   leftArm.rotation.x=-stride*.72;rightArm.rotation.x=stride*.72;
+   avatar.position.y=.035+Math.abs(Math.sin(walkPhase*2))*.055*inputAmount;
+   avatar.rotation.z+=(Math.max(-.12,Math.min(.12,-inputX*.09))-avatar.rotation.z)*Math.min(1,dt*8);
+ }else{
+   leftLeg.rotation.x+=(0-leftLeg.rotation.x)*Math.min(1,dt*10);
+   rightLeg.rotation.x+=(0-rightLeg.rotation.x)*Math.min(1,dt*10);
+   leftArm.rotation.x+=(0-leftArm.rotation.x)*Math.min(1,dt*10);
+   rightArm.rotation.x+=(0-rightArm.rotation.x)*Math.min(1,dt*10);
+   avatar.position.y+=(0-avatar.position.y)*Math.min(1,dt*10);
+ }
+ playerState.yaw=avatar.rotation.y;
+ avatar.position.x=playerState.x;avatar.position.z=playerState.z;
+}
+const hint=document.getElementById('hint');
+hint.textContent='HOTEL LOBBY • Move with the left controls • Drag the right side to look • DODGE to evade';
+view.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+ if(e.clientX<innerWidth*.36)return;
+ cameraPointer=e.pointerId;lastCameraPoint={x:e.clientX,y:e.clientY};
+ try{view.setPointerCapture(e.pointerId)}catch(_){}
+ e.preventDefault();
+});
+view.addEventListener('pointermove',e=>{
+ if(cameraPointer!==e.pointerId||!lastCameraPoint)return;
+ const dx=THREE.MathUtils.clamp(e.clientX-lastCameraPoint.x,-70,70);
+ const dy=THREE.MathUtils.clamp(e.clientY-lastCameraPoint.y,-70,70);
+ cameraYaw-=dx*cameraSensitivity;
+ cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.003,-.18,.52);
+ lastCameraPoint={x:e.clientX,y:e.clientY};e.preventDefault();
+});
+function stopCameraDrag(e){if(cameraPointer!==null&&(e.pointerId===undefined||e.pointerId===cameraPointer)){cameraPointer=null;lastCameraPoint=null;}}
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>view.addEventListener(ev,stopCameraDrag));
+addEventListener('blur',()=>{Object.keys(window.hotelKeys).forEach(k=>window.hotelKeys[k]=false);stopCameraDrag({});});
+let last=performance.now();
+function frame(now){
+ const dt=Math.min((now-last)/1000,.05);last=now;
+ movePlayer(dt);
+ // Smooth yaw/pitch targets prevent abrupt camera changes and keep player centered.
+ cameraYawTarget=cameraYaw;cameraPitchTarget=cameraPitch;
+ cameraTarget.set(playerState.x, cameraLookHeight+cameraPitchTarget*.35, playerState.z);
+ desiredCamera.set(playerState.x+Math.sin(cameraYawTarget)*cameraDistance,
+                  cameraHeight+cameraPitchTarget*3.0,
+                  playerState.z+Math.cos(cameraYawTarget)*cameraDistance);
+ desiredCamera.x=THREE.MathUtils.clamp(desiredCamera.x,-133.2,133.2);
+ desiredCamera.z=THREE.MathUtils.clamp(desiredCamera.z,-103.2,103.2);
+ if(!cameraInitialized){camera.position.copy(desiredCamera);cameraInitialized=true;}
+ camera.position.lerp(desiredCamera,1-Math.exp(-dt*cameraSmooth));
+ lookTarget.set(playerState.x-Math.sin(cameraYawTarget)*1.7,
+                1.35+cameraPitchTarget*2.1,
+                playerState.z-Math.cos(cameraYawTarget)*1.7);
+ camera.lookAt(lookTarget);
+ renderer.render(scene,camera);requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+
+
+<script>
+(()=>{const intro=document.getElementById('introScreen'),start=document.getElementById('startElevator'),status=document.getElementById('introStatus');if(!intro||!start)return;start.addEventListener('click',()=>{start.disabled=true;intro.classList.add('arriving','traveling');status.textContent='CAMERA MOVING TO THE FRONT OF THE ELEVATOR';setTimeout(()=>{status.textContent='GROUND FLOOR • ARRIVED';intro.classList.remove('traveling');intro.classList.add('opening');},2100);setTimeout(()=>{status.textContent='WELCOME TO THE GRAND ROYAL HOTEL';intro.classList.add('dismissed');},4300);setTimeout(()=>intro.remove(),5500);});})();
+</script>
+</body></html>
