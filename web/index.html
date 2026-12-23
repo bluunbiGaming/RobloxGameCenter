@@ -200,7 +200,7 @@ box('loft entrance plaque',22,3.45,13.66,1.55,.42,.08,brass);
 const solidBounds=[
   {x:-27,z:0,w:.7,d:42},{x:27,z:0,w:.7,d:42},{x:0,z:-21,w:54,d:.7},
   {x:-19,z:21,w:.7,d:.7},{x:19,z:21,w:.7,d:.7},
-  {x:0,z:-15,w:12,d:2.2},
+  {x:0,z:-15,w:12,d:2.2},{x:-19,z:-20.1,w:4.1,d:.5},{x:19,z:-20.1,w:4.1,d:.5},
   ...[-22,-14,14,22].flatMap(x=>[-15,0,15].map(z=>({x,z,w:1.5,d:1.5}))),
   {x:-12,z:-4,w:3.4,d:1.6},{x:12,z:-4,w:3.4,d:1.6},
   {x:-12,z:11,w:3.4,d:1.6},{x:12,z:11,w:3.4,d:1.6},
@@ -225,7 +225,7 @@ function hotelInteract(){
   const target=nearHotelFeature();
   const toast=document.getElementById('toast');
   if(!target){toast.textContent='Walk closer to an elevator, game portal, cash kiosk, or loft entrance.';toast.style.display='block';setTimeout(()=>toast.style.display='none',2200);return;}
-  if(target.type==='elevator'||target.type==='portal'){
+  if(target.type==='elevator'||target.type==='portal'||target.type==='top'||target.type==='doom'||target.type==='home'){
     document.getElementById('menu').style.display='block';
     document.getElementById('shop').style.display='none';
     return;
