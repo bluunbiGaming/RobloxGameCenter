@@ -310,6 +310,14 @@ box('front wing left',-19,8,105,.65,16,.65,wallMat);
 box('front wing right',19,8,105,.65,16,.65,wallMat);
 box('front header',0,15.7,105,38,.6,.65,wallMat);
 box('ceiling',0,16.15,0,270,.35,210,mat(0xf0eadf,.9),false);
+// Added walkable grand staircase and upper-floor balcony with brass safety rails.
+box('second floor balcony deck',48,5.2,-42,48,.45,24,marble);
+box('balcony front brass rail base',48,5.65,-30,48,.12,.22,brass);
+for(let x=24;x<=72;x+=3){box('balcony railing post',x,6.35,-30,.12,1.45,.12,brass,false);}
+box('balcony top handrail',48,7.1,-30,48,.16,.16,brass,false);
+for(let i=0;i<14;i++){const z=28-i*2.25;box('grand staircase step '+i,36,0.2+i*.34,z,10,.4,2.25,marble);box('stair brass nosing '+i,36,.42+i*.34,z-1.08,10,.07,.08,brass,false);}
+box('stair landing',36,5.05,-5,10,.35,8,marble);
+box('stair upper rail left',31,3.1,11, .16,6.2,38,brass,false);box('stair upper rail right',41,3.1,11,.16,6.2,38,brass,false);
 // marble floor inlays and brass borders
 for(let x=-132;x<=132;x+=15){box('floor inlay',x,.012,0,.035,.018,207,brass,false);}
 for(let z=-102;z<=102;z+=15){box('floor inlay',0,.013,z,267,.018,.035,brass,false);}
